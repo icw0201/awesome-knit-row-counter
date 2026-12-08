@@ -14,6 +14,10 @@ export const directionImages = {
 
 export const completeImage = require('./complete/complete_nomal.png');
 
+export const winterImages = {
+  groundSnow: require('./winter/accumulated-snow/ground-snow.png'),
+} as const;
+
 /**
  * 프리미엄 구매 화면 가로 캐러셀
  * 순서: 유료 기능 2종 → 앱 테마 순(anyBlue→lavender→honeyBanana→olive→gray)마다 프로젝트 목록 → 카운터
