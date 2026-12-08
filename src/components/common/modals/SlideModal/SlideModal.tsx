@@ -1,7 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Dimensions, DimensionValue } from 'react-native';
+import { View, Dimensions, DimensionValue, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ModalHandle } from './ModalHandle';
+import WinterSnowOverlay from './WinterSnowOverlay';
+import { WINTER_EVENT_THEME_ENABLED } from '@constants/config';
 import { appTheme } from '@styles/appTheme';
 
 // ===== 타입 정의 =====
@@ -124,6 +126,27 @@ export const SlideModal: React.FC<SlideModalProps> = ({
         </LinearGradient>
       </View>
 
+      {WINTER_EVENT_THEME_ENABLED && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.winterSnowOverlay,
+            {
+              top: centerY,
+              left: -width,
+              width,
+              height,
+              transform: [
+                { translateX },
+                { translateY: -height / 2 },
+              ],
+            },
+          ]}
+        >
+          <WinterSnowOverlay />
+        </View>
+      )}
+
       {/* 핸들 - 터치/드래그 로직은 ModalHandle에서 처리 */}
       <ModalHandle
         isOpen={isOpen}
@@ -161,3 +184,10 @@ export const SlideModal: React.FC<SlideModalProps> = ({
     </View>
   );
 };
+
+const styles = StyleSheet.create({
+  winterSnowOverlay: {
+    position: 'absolute',
+    zIndex: 3,
+  },
+});

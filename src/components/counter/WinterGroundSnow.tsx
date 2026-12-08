@@ -1,9 +1,9 @@
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { winterImages } from '@assets/images';
+import { WINTER_SNOW_SCALE } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
-const GROUND_SNOW_SCALE = 4;
 const SNOW_BASE_HEIGHT = 16;
 const groundSnowAsset = Image.resolveAssetSource(winterImages.groundSnow);
 const groundSnowAspectRatio = groundSnowAsset.width / groundSnowAsset.height;
@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    aspectRatio: groundSnowAspectRatio / GROUND_SNOW_SCALE,
+    aspectRatio: groundSnowAspectRatio / WINTER_SNOW_SCALE,
     alignItems: 'center',
     overflow: 'hidden',
   },
@@ -47,7 +47,7 @@ const styles = StyleSheet.create({
     backgroundColor: appTheme.colors.winterSnowBase,
   },
   image: {
-    width: `${GROUND_SNOW_SCALE * 100}%`,
+    width: `${WINTER_SNOW_SCALE * 100}%`,
     height: '100%',
   },
 });

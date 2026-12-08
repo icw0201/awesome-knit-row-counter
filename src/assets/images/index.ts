@@ -16,6 +16,7 @@ export const completeImage = require('./complete/complete_nomal.png');
 
 export const winterImages = {
   groundSnow: require('./winter/accumulated-snow/ground-snow.png'),
+  snowOverlay: require('./winter/accumulated-snow/snow-overlay.png'),
 } as const;
 
 /**
