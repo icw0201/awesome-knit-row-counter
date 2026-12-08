@@ -10,7 +10,7 @@ import KeyEvent from 'react-native-keyevent';
 
 import { getHeaderRightWithActivateInfoSettings } from '@navigation/HeaderOptions';
 
-import { AnimatedCounterDigits, CounterTouchArea, CounterDirection, CounterActions, CounterModals, SubCounterModal, ProgressBar, TimeDisplay, SegmentRecordModal, VoiceRecognitionBanner } from '@components/counter';
+import { AnimatedCounterDigits, CounterTouchArea, CounterDirection, CounterActions, CounterModals, SubCounterModal, ProgressBar, TimeDisplay, SegmentRecordModal, VoiceRecognitionBanner, WinterFallingItems } from '@components/counter';
 import Tooltip from '@components/common/Tooltip';
 import {
   ADD_KEY_CODES,
@@ -645,6 +645,8 @@ const CounterDetail = () => {
           }
         />
       )}
+
+      {WINTER_EVENT_THEME_ENABLED && <WinterFallingItems />}
 
       {/* 모달들 */}
       <CounterModals
