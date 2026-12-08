@@ -18,6 +18,7 @@ import {
   SUB_COUNTER_ADD_KEY_CODES,
   SUB_COUNTER_SUBTRACT_KEY_CODES,
 } from '@constants/hardwareKeyCodes';
+import { WINTER_EVENT_THEME_ENABLED } from '@constants/config';
 import { getScreenSize, getIconSize, getProgressBarHeightPx, getTextClass, ScreenSize } from '@constants/screenSizeConfig';
 import {
   getEffectiveVoiceCommandSetting,
@@ -468,6 +469,7 @@ const CounterDetail = () => {
         addVoiceHint={voiceCommandSetting.addHint}
         subtractVoiceHint={voiceCommandSetting.subtractHint}
         disabled={isInputBlocked}
+        winterThemeEnabled={WINTER_EVENT_THEME_ENABLED}
       />
 
       {/* 중앙 콘텐츠 영역 */}
