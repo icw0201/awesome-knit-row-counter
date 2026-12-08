@@ -101,6 +101,9 @@ const PREMIUM_GOLD = '#FFD900';
 /** 겨울 이벤트의 쌓인 눈 아래 영역 */
 const WINTER_SNOW_BASE = '#C9E5F4';
 
+/** 겨울 이벤트 눈 장식 그림자 */
+const WINTER_SNOW_SHADOW = '#658999';
+
 /**
  * 프리미엄 구매 화면 유료 기능 패널 하단 LinearGradient 상단색.
  * GRAY_PALETTE['600']('#424d5c') @ 알파 0.14 — 팔레트 변경 시 이 문자열도 맞출 것.
@@ -131,6 +134,7 @@ module.exports = {
   EMPHASIS_RED,
   PREMIUM_GOLD,
   WINTER_SNOW_BASE,
+  WINTER_SNOW_SHADOW,
   PREMIUM_FEATURES_PANEL_SHADOW_GRADIENT_TOP,
   RULE_SWATCH_COLORS,
 };

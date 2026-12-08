@@ -8,6 +8,7 @@ import {
   PREMIUM_GOLD,
   RED_ORANGE_PALETTE,
   WINTER_SNOW_BASE,
+  WINTER_SNOW_SHADOW,
 } from '@constants/colors';
 import {
   getSelectedColorThemeSetting,
@@ -70,6 +71,7 @@ export interface AppTheme {
     emphasisRed: string;
     premiumGold: string;
     winterSnowBase: string;
+    winterSnowShadow: string;
     lightgray: string;
     transparent: string;
     shadow: string;
@@ -134,6 +136,7 @@ const createTheme = (
     emphasisRed: EMPHASIS_RED,
     premiumGold: PREMIUM_GOLD,
     winterSnowBase: WINTER_SNOW_BASE,
+    winterSnowShadow: WINTER_SNOW_SHADOW,
     lightgray: '#DBDBDB',
     transparent: 'transparent',
     shadow: '#000000',
