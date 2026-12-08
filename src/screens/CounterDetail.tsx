@@ -39,6 +39,8 @@ type HardwareKeyUpEvent = {
   keyCode: number;
 };
 
+const SEGMENT_MODAL_HANDLE_WIDTH = 30;
+
 /**
  * 카운터 상세 화면 컴포넌트
  *
@@ -596,6 +598,7 @@ const CounterDetail = () => {
           screenSize={screenSize}
           width={segmentModalWidth}
           height={segmentModalHeight}
+          handleWidth={SEGMENT_MODAL_HANDLE_WIDTH}
           centerY={segmentModalCenterY}
           sectionRecords={counter.sectionRecords}
           inlineRecordTooltipEnabled={showSlideModalSideTooltips}
@@ -646,7 +649,32 @@ const CounterDetail = () => {
         />
       )}
 
-      {WINTER_EVENT_THEME_ENABLED && <WinterFallingItems />}
+      {WINTER_EVENT_THEME_ENABLED && (
+        <WinterFallingItems
+          shadowRegions={[
+            ...(screenSize === ScreenSize.LARGE && subSlideModalsEnabled
+              ? [{
+                  key: 'segment-record-modal',
+                  top: segmentModalCenterY - segmentModalHeight / 2,
+                  width: counter.sectionModalIsOpen
+                    ? segmentModalWidth
+                    : SEGMENT_MODAL_HANDLE_WIDTH,
+                  height: segmentModalHeight,
+                }]
+              : []),
+            ...(subSlideModalsEnabled
+              ? [{
+                  key: 'sub-counter-modal',
+                  top: subModalCenterY - subModalHeight / 2,
+                  width: subModalIsOpen
+                    ? subModalWidth
+                    : subModalHandleWidth,
+                  height: subModalHeight,
+                }]
+              : []),
+          ]}
+        />
+      )}
 
       {/* 모달들 */}
       <CounterModals

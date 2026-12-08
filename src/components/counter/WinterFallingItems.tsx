@@ -3,6 +3,7 @@ import {
   AccessibilityInfo,
   Animated,
   Easing,
+  Image,
   ImageSourcePropType,
   StyleSheet,
   useWindowDimensions,
@@ -10,6 +11,7 @@ import {
 } from 'react-native';
 import { winterFallingItemImages } from '@assets/images';
 import { WINTER_FALLING_ITEM_THEME_CONFIG } from '@constants/winterTheme';
+import { appTheme } from '@styles/appTheme';
 
 // 모든 아이템이 화면 위에서 아래까지 내려가는 시간입니다.
 const FALL_DURATION = 9000;
@@ -19,10 +21,15 @@ const INITIAL_DELAY_MAX = 9000;
 const REPEAT_DELAY_MIN = 500;
 const REPEAT_DELAY_MAX = 4500;
 
-// 기본 아이템의 최대 크기입니다.
-const BASE_MAX_ITEM_SIZE = 42;
+// 아이템의 오른쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
+const SHADOW_X_OFFSET = -10;
+const SHADOW_Y_OFFSET = 20;
+const MODAL_SNOW_OVERLAY_TOP_EXTENSION = 15;
 
-// 테마 설정의 count만큼 이미지와 크기 배율을 골라 하나의 배열로 합칩니다.
+// 모든 이미지의 긴 변을 이 크기로 통일하며 원본 가로·세로 비율은 유지합니다.
+const BASE_ITEM_SIZE = 32;
+
+// 테마 설정의 count만큼 낙하 슬롯을 만들고, 각 슬롯에서 해당 테마의 전체 이미지를 사용합니다.
 // 현재는 눈 7개와 2배 크기의 크리스마스 2개이며, 설정은 constants/winterTheme.ts에서 합니다.
 const fallingItemDefinitions =
   WINTER_FALLING_ITEM_THEME_CONFIG.flatMap(({
@@ -32,10 +39,8 @@ const fallingItemDefinitions =
   }) => {
     const themeSources = winterFallingItemImages[theme];
 
-    return Array.from({ length: count }, (_, index) => ({
-      source: themeSources[
-        Math.floor(index * themeSources.length / count)
-      ] as ImageSourcePropType,
+    return Array.from({ length: count }, () => ({
+      sources: themeSources as readonly ImageSourcePropType[],
       sizeMultiplier,
     }));
   });
@@ -43,8 +48,8 @@ const fallingItemDefinitions =
 // 이 값은 테마 설정의 count 합계와 같으며 화면에 동시에 존재할 수 있는 최대 개수입니다.
 const PARTICLE_COUNT = fallingItemDefinitions.length;
 
-// 배율이 적용된 가장 큰 아이템도 화면 밖에서 생성되고 사라지게 이동 범위에 사용합니다.
-const MAX_ITEM_SIZE = BASE_MAX_ITEM_SIZE * Math.max(
+// 테마 배율이 적용된 가장 큰 아이템도 화면 밖에서 생성되도록 사용합니다.
+const MAX_ITEM_SIZE = BASE_ITEM_SIZE * Math.max(
   ...WINTER_FALLING_ITEM_THEME_CONFIG.map(({ sizeMultiplier }) => (
     sizeMultiplier
   )),
@@ -53,16 +58,16 @@ const MAX_ITEM_SIZE = BASE_MAX_ITEM_SIZE * Math.max(
 /** 낙하 아이템 한 개의 모양과 움직임을 결정하는 값입니다. */
 type FallingItemConfig = {
   id: number;
-  source: ImageSourcePropType;
+  sources: readonly ImageSourcePropType[];
+  sizeMultiplier: number; // 기준 크기에 적용할 테마별 배율
   leftPercent: number; // 화면 왼쪽에서 얼마나 떨어진 위치에 내릴지(%)
-  size: number; // 이미지의 가로·세로 크기
   drift: number; // 좌우로 흔들리는 거리
   rotation: number; // 한 번 내려가는 동안 회전하는 각도
 };
 
 /**
  * 매 렌더마다 위치가 바뀌지 않도록 설정을 컴포넌트 밖에서 한 번만 만듭니다.
- * 서로 다른 곱셈값과 나머지 연산으로 위치·크기를 고르게 흩어 놓습니다.
+ * 서로 다른 곱셈값과 나머지 연산으로 위치를 고르게 흩어 놓습니다.
  */
 const fallingItems: FallingItemConfig[] = Array.from(
   { length: PARTICLE_COUNT },
@@ -72,9 +77,9 @@ const fallingItems: FallingItemConfig[] = Array.from(
     return {
       id: index,
       // 위에서 만든 비율(현재 눈 7 : 크리스마스 2)을 그대로 사용합니다.
-      source: definition.source,
+      sources: definition.sources,
+      sizeMultiplier: definition.sizeMultiplier,
       leftPercent: (index * 37 + 7) % 96,
-      size: (24 + ((index * 11) % 19)) * definition.sizeMultiplier,
       drift: 8 + ((index * 7) % 18),
       rotation: index % 2 === 0 ? 240 : -240,
     };
@@ -84,12 +89,35 @@ const fallingItems: FallingItemConfig[] = Array.from(
 interface FallingItemProps {
   config: FallingItemConfig;
   screenHeight: number;
+  screenWidth: number;
+  shadowRegions: FallingItemShadowRegion[];
 }
 
-const FallingItem: React.FC<FallingItemProps> = ({ config, screenHeight }) => {
+export type FallingItemShadowRegion = {
+  key: string;
+  top: number;
+  width: number;
+  height: number;
+};
+
+const FallingItem: React.FC<FallingItemProps> = ({
+  config,
+  screenHeight,
+  screenWidth,
+  shadowRegions,
+}) => {
   // fallProgress: 위→아래 이동과 회전(0~1), swayProgress: 좌우 흔들림(0~1)
   const fallProgress = useRef(new Animated.Value(0)).current;
   const swayProgress = useRef(new Animated.Value(0)).current;
+  const [sourceIndex, setSourceIndex] = useState(
+    () => Math.floor(Math.random() * config.sources.length),
+  );
+  const source = config.sources[sourceIndex];
+  const resolvedSource = Image.resolveAssetSource(source);
+  const sourceMaxSize = Math.max(resolvedSource.width, resolvedSource.height);
+  const itemScale = (BASE_ITEM_SIZE / sourceMaxSize) * config.sizeMultiplier;
+  const itemWidth = resolvedSource.width * itemScale;
+  const itemHeight = resolvedSource.height * itemScale;
 
   useEffect(() => {
     let stopped = false;
@@ -108,6 +136,20 @@ const FallingItem: React.FC<FallingItemProps> = ({ config, screenHeight }) => {
       // 이전 진행값을 초기화해 대기 후 항상 화면 맨 위에서 나타나게 합니다.
       fallProgress.setValue(0);
       swayProgress.setValue(0);
+
+      // 낙하할 때마다 해당 테마 폴더의 전체 이미지 중 하나를 무작위로 고릅니다.
+      // 바로 전에 나온 이미지가 연속으로 반복되는 것만 피합니다.
+      if (!isFirstFall) {
+        setSourceIndex(currentIndex => {
+          if (config.sources.length <= 1) {
+            return 0;
+          }
+
+          const nextOffset =
+            1 + Math.floor(Math.random() * (config.sources.length - 1));
+          return (currentIndex + nextOffset) % config.sources.length;
+        });
+      }
 
       const delay = isFirstFall
         ? Math.random() * INITIAL_DELAY_MAX
@@ -171,11 +213,13 @@ const FallingItem: React.FC<FallingItemProps> = ({ config, screenHeight }) => {
     inputRange: [0, 1],
     outputRange: [-MAX_ITEM_SIZE, screenHeight + MAX_ITEM_SIZE],
   });
+  const shadowTranslateY = Animated.add(translateY, SHADOW_Y_OFFSET);
   // 좌우 이동은 별도의 진행도를 왕복시켜 눈이 흔들리는 느낌을 냅니다.
   const translateX = swayProgress.interpolate({
     inputRange: [0, 1],
     outputRange: [-config.drift, config.drift],
   });
+  const shadowTranslateX = Animated.add(translateX, SHADOW_X_OFFSET);
   const rotate = fallProgress.interpolate({
     inputRange: [0, 1],
     outputRange: ['0deg', `${config.rotation}deg`],
@@ -185,28 +229,82 @@ const FallingItem: React.FC<FallingItemProps> = ({ config, screenHeight }) => {
     inputRange: [0, 0.06, 0.93, 1],
     outputRange: [0, 1, 1, 0],
   });
+  // 원본과 같은 등장·소멸 구간을 사용하되 최대 투명도는 요청한 50%로 제한합니다.
+  const shadowOpacity = fallProgress.interpolate({
+    inputRange: [0, 0.06, 0.93, 1],
+    outputRange: [0, 0.5, 0.5, 0],
+  });
 
   return (
-    <Animated.Image
-      source={config.source}
-      resizeMode="contain"
-      accessible={false}
-      style={[
-        styles.item,
-        {
-          left: `${config.leftPercent}%`,
-          width: config.size,
-          height: config.size,
-          opacity,
-          transform: [{ translateX }, { translateY }, { rotate }],
-        },
-      ]}
-    />
+    <>
+      {shadowRegions.map(region => {
+        const clipTop = region.top - MODAL_SNOW_OVERLAY_TOP_EXTENSION;
+
+        return (
+          <View
+            key={region.key}
+            pointerEvents="none"
+            style={[
+              styles.shadowClip,
+              {
+                top: clipTop,
+                width: region.width,
+                height: region.height + MODAL_SNOW_OVERLAY_TOP_EXTENSION,
+              },
+            ]}
+          >
+            <Animated.Image
+              source={source}
+              resizeMode="contain"
+              tintColor={appTheme.colors.winterSnowShadow}
+              accessible={false}
+              style={[
+                styles.item,
+                {
+                  left: screenWidth * (config.leftPercent / 100),
+                  top: -clipTop,
+                  width: itemWidth,
+                  height: itemHeight,
+                  opacity: shadowOpacity,
+                  transform: [
+                    { translateX: shadowTranslateX },
+                    { translateY: shadowTranslateY },
+                    { rotate },
+                  ],
+                },
+              ]}
+            />
+          </View>
+        );
+      })}
+
+      <Animated.Image
+        source={source}
+        resizeMode="contain"
+        accessible={false}
+        style={[
+          styles.item,
+          {
+            left: `${config.leftPercent}%`,
+            width: itemWidth,
+            height: itemHeight,
+            opacity,
+            transform: [{ translateX }, { translateY }, { rotate }],
+          },
+        ]}
+      />
+    </>
   );
 };
 
-const WinterFallingItems: React.FC = () => {
-  const { height: screenHeight } = useWindowDimensions();
+interface WinterFallingItemsProps {
+  shadowRegions?: FallingItemShadowRegion[];
+}
+
+const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
+  shadowRegions = [],
+}) => {
+  const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
 
   useEffect(() => {
@@ -233,7 +331,13 @@ const WinterFallingItems: React.FC = () => {
       importantForAccessibility="no-hide-descendants"
     >
       {fallingItems.map(item => (
-        <FallingItem key={item.id} config={item} screenHeight={screenHeight} />
+        <FallingItem
+          key={item.id}
+          config={item}
+          screenHeight={screenHeight}
+          screenWidth={screenWidth}
+          shadowRegions={shadowRegions}
+        />
       ))}
     </View>
   );
@@ -251,6 +355,13 @@ const styles = StyleSheet.create({
   item: {
     position: 'absolute',
     top: 0,
+  },
+  shadowClip: {
+    position: 'absolute',
+    left: 0,
+    overflow: 'hidden',
+    borderTopRightRadius: 16,
+    borderBottomRightRadius: 16,
   },
 });
 
