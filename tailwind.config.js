@@ -8,6 +8,7 @@ const {
   LAVENDER_PALETTE,
   EMPHASIS_RED,
   PREMIUM_GOLD,
+  WINTER_SNOW_BASE,
 } = require(path.join(__dirname, 'src/constants/colors'));
 
 /** @type {import('tailwindcss').Config} */
@@ -45,6 +46,7 @@ module.exports = {
         gray: GRAY_PALETTE,
         'emphasis-red': EMPHASIS_RED,
         'premium-gold': PREMIUM_GOLD,
+        'winter-snow': WINTER_SNOW_BASE,
         black: '#111111',
         darkgray: '#767676',
         mediumgray: '#B8B8B8',
