@@ -22,7 +22,7 @@ const REPEAT_DELAY_MIN = 500;
 const REPEAT_DELAY_MAX = 4500;
 
 // 아이템의 오른쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
-const SHADOW_X_OFFSET = -10;
+const SHADOW_X_OFFSET = -18;
 const SHADOW_Y_OFFSET = 20;
 const MODAL_SNOW_OVERLAY_TOP_EXTENSION = 15;
 
