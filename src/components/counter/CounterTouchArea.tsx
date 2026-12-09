@@ -14,6 +14,7 @@ interface CounterTouchAreaProps {
   subtractVoiceHint?: string;
   disabled?: boolean;
   winterThemeEnabled?: boolean;
+  winterSnowMaxHeightPercent?: number;
 }
 
 /**
@@ -29,6 +30,7 @@ const CounterTouchArea: React.FC<CounterTouchAreaProps> = ({
   subtractVoiceHint = '연지',
   disabled = false,
   winterThemeEnabled = false,
+  winterSnowMaxHeightPercent = 100,
 }) => {
   const isSubtractHighlighted = highlightedAction === 'subtract';
   const isAddHighlighted = highlightedAction === 'add';
@@ -95,7 +97,9 @@ const CounterTouchArea: React.FC<CounterTouchAreaProps> = ({
         </View>
       </View>
 
-      {winterThemeEnabled && <WinterGroundSnow />}
+      {winterThemeEnabled && (
+        <WinterGroundSnow maxHeightPercent={winterSnowMaxHeightPercent} />
+      )}
     </View>
   );
 };

@@ -61,6 +61,12 @@ export const WINTER_SNOW_LAYOUT = {
   svgHeight: 83.82,
 } as const;
 
+/** 활동이 없을 때 표시할 바닥 눈의 최소 높이(화면 높이 대비 %) */
+export const WINTER_SNOW_MIN_HEIGHT_PERCENT = 5;
+
+/** 이 횟수만큼 본/보조 카운터를 증가시키면 바닥 눈이 최대 높이에 도달합니다. */
+export const WINTER_SNOW_ACTIVITY_COUNT_AT_MAX = 100;
+
 /**
  * 낙하 오브젝트 세트별 생성 가중치, 표시 배율, 낙하 시간(ms).
  * 크리스마스 항목은 WINTER_THEME_SCHEDULE 기간에 따라 자동으로 제외됩니다.

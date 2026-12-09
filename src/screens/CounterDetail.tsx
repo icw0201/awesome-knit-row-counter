@@ -473,6 +473,7 @@ const CounterDetail = () => {
         subtractVoiceHint={voiceCommandSetting.subtractHint}
         disabled={isInputBlocked}
         winterThemeEnabled={winterThemeEnabled}
+        winterSnowMaxHeightPercent={Math.max(0, 100 - contentEndPercent - 3)}
       />
 
       {winterThemeEnabled && <WinterSmallSnow screenSize={screenSize} />}
