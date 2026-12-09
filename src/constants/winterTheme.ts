@@ -6,7 +6,7 @@ export const WINTER_SNOW_SCALE = 4;
  * 크리스마스 기간이 끝나면 해당 항목을 빼거나 새 이미지 세트로 교체합니다.
  */
 export const WINTER_FALLING_ITEM_THEME_CONFIG = [
-  { theme: 'snow', spawnWeight: 5, sizeMultiplier: 1, fallDuration: 12000 },
+  { theme: 'snow', spawnWeight: 5, sizeMultiplier: 1, fallDuration: 15000 },
   { theme: 'christmas', spawnWeight: 1, sizeMultiplier: 2, fallDuration: 20000 },
 ] as const;
 
