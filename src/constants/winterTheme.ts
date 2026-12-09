@@ -1,6 +1,9 @@
 /** 겨울 눈 에셋의 공통 표시 배율 */
 export const WINTER_SNOW_SCALE = 4;
 
+/** 태블릿에서도 누적 눈의 두께를 모바일 화면과 동일하게 유지하는 기준 너비 */
+export const WINTER_SNOW_MAX_REFERENCE_WIDTH = 400;
+
 /**
  * 낙하 오브젝트 세트별 생성 가중치, 표시 배율, 낙하 시간(ms).
  * 크리스마스 기간이 끝나면 해당 항목을 빼거나 새 이미지 세트로 교체합니다.

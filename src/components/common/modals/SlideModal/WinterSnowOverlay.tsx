@@ -1,7 +1,10 @@
 import React, { useMemo } from 'react';
 import { Image, useWindowDimensions, View } from 'react-native';
 import { winterImages } from '@assets/images';
-import { WINTER_SNOW_SCALE } from '@constants/winterTheme';
+import {
+  WINTER_SNOW_MAX_REFERENCE_WIDTH,
+  WINTER_SNOW_SCALE,
+} from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
 const SNOW_SHADOW_Y_OFFSET = 6;
@@ -11,8 +14,12 @@ const snowOverlayAsset = Image.resolveAssetSource(winterImages.snowOverlay);
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
   const imageSize = useMemo(() => {
+    const referenceWidth = Math.min(
+      screenWidth,
+      WINTER_SNOW_MAX_REFERENCE_WIDTH,
+    );
     const assetScale =
-      (screenWidth / groundSnowAsset.width) * WINTER_SNOW_SCALE;
+      (referenceWidth / groundSnowAsset.width) * WINTER_SNOW_SCALE;
     const width = snowOverlayAsset.width * assetScale;
     const height = snowOverlayAsset.height * assetScale;
 
