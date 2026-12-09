@@ -11,10 +11,10 @@ import {
   View,
 } from 'react-native';
 import { winterFallingItemImages } from '@assets/images';
-import { WINTER_FALLING_ITEM_THEME_CONFIG } from '@constants/winterTheme';
+import { WINTER_FALLING_ITEM_THEME_CONFIG, WINTER_SMALL_SNOW_CONFIG } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
-// 이전 평균 생성 간격(약 1.28초)은 유지하되, 한 번에 하나씩 무작위 간격으로 생성합니다.
+// 전경 낙하물은 한 번에 하나씩 이 범위의 무작위 간격으로 생성합니다.
 const SPAWN_DELAY_MIN = 500;
 const SPAWN_DELAY_MAX = 1700;
 
@@ -28,6 +28,7 @@ const BASE_ITEM_SIZE = 32;
 
 // 테마 배율이 적용된 가장 큰 아이템도 화면 밖에서 생성되도록 사용합니다.
 const MAX_ITEM_SIZE = BASE_ITEM_SIZE * Math.max(
+  WINTER_SMALL_SNOW_CONFIG.sizeMultiplier,
   ...WINTER_FALLING_ITEM_THEME_CONFIG.map(({ sizeMultiplier }) => sizeMultiplier),
 );
 
@@ -47,12 +48,20 @@ type FallingItemConfig = {
   rotation: number; // 한 번 내려가는 동안 회전하는 각도
 };
 
-/**
- * 생성 시 테마를 가중치로 고르고, 해당 테마의 전체 이미지 중 하나를 사용합니다.
- * 현재 생성 비율은 눈 7 : 크리스마스 2이며, 배율과 낙하 속도도 winterTheme.ts에서 설정합니다.
- */
-const fallingItemThemes = WINTER_FALLING_ITEM_THEME_CONFIG.map(
-  ({ theme, spawnWeight, sizeMultiplier, fallDuration }) => {
+type FallingThemeConfig = {
+  theme: keyof typeof winterFallingItemImages;
+  spawnWeight: number;
+  sizeMultiplier: number;
+  fallDuration: number;
+};
+
+/** 레이어별 테마 가중치·배율·낙하 시간을 바탕으로 전체 이미지 목록을 준비합니다. */
+const createLayerConfig = (
+  themeConfig: readonly FallingThemeConfig[],
+  spawnDelayMin: number,
+  spawnDelayMax: number,
+) => {
+  const themes = themeConfig.map(({ theme, spawnWeight, sizeMultiplier, fallDuration }) => {
     const sources: readonly ImageSourcePropType[] = winterFallingItemImages[theme];
     return {
       theme,
@@ -65,10 +74,26 @@ const fallingItemThemes = WINTER_FALLING_ITEM_THEME_CONFIG.map(
         return { source, size: { width: width * scale, height: height * scale } };
       }),
     };
-  },
-).filter(({ images, spawnWeight }) => images.length > 0 && spawnWeight > 0);
+  }).filter(({ images, spawnWeight }) => images.length > 0 && spawnWeight > 0);
 
-const totalSpawnWeight = fallingItemThemes.reduce((sum, { spawnWeight }) => sum + spawnWeight, 0);
+  return {
+    themes,
+    totalSpawnWeight: themes.reduce((sum, { spawnWeight }) => sum + spawnWeight, 0),
+    spawnDelayMin,
+    spawnDelayMax,
+  };
+};
+
+const foregroundConfig = createLayerConfig(
+  WINTER_FALLING_ITEM_THEME_CONFIG,
+  SPAWN_DELAY_MIN,
+  SPAWN_DELAY_MAX,
+);
+const smallSnowConfig = createLayerConfig(
+  [WINTER_SMALL_SNOW_CONFIG],
+  WINTER_SMALL_SNOW_CONFIG.spawnDelayMin,
+  WINTER_SMALL_SNOW_CONFIG.spawnDelayMax,
+);
 
 interface FallingItemProps {
   config: FallingItemConfig;
@@ -96,6 +121,7 @@ const FallingItem: React.FC<FallingItemProps> = ({
   const fallProgress = useAnimatedValue(0);
   const swayProgress = useAnimatedValue(0);
   const { source, size } = config.image;
+  const hasShadows = shadowClips.length > 0;
 
   useEffect(() => {
     // 항상 화면 위에서 시작하며, 낙하와 흔들림을 함께 시작합니다.
@@ -156,9 +182,9 @@ const FallingItem: React.FC<FallingItemProps> = ({
     return {
       motion: { opacity, transform: [{ translateX }, { translateY }, { rotate }] },
       // 그림자도 같은 등장·소멸 구간을 따르며 최대 불투명도는 50%입니다.
-      shadowOpacity: Animated.multiply(opacity, 0.5),
+      shadowOpacity: hasShadows ? Animated.multiply(opacity, 0.5) : undefined,
     };
-  }, [config.drift, config.rotation, fallProgress, swayProgress, screenHeight]);
+  }, [config.drift, config.rotation, fallProgress, swayProgress, screenHeight, hasShadows]);
 
   const shadowLeft = screenWidth * (config.leftPercent / 100) + SHADOW_X_OFFSET;
 
@@ -205,7 +231,14 @@ interface WinterFallingItemsProps {
   shadowRegions?: FallingItemShadowRegion[];
 }
 
-const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
+interface FallingItemsLayerProps extends WinterFallingItemsProps {
+  config: ReturnType<typeof createLayerConfig>;
+  foreground?: boolean;
+}
+
+const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
+  config,
+  foreground,
   shadowRegions = [],
 }) => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
@@ -228,6 +261,7 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
   }, []);
 
   useEffect(() => {
+    const { totalSpawnWeight, themes, spawnDelayMin, spawnDelayMax } = config;
     if (reduceMotionEnabled || totalSpawnWeight === 0) {
       setFallingItems([]);
       return;
@@ -236,10 +270,10 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
     let timer: ReturnType<typeof setTimeout>;
     const lastImageIndexes = new Map<string, number>();
 
-    // 이미 떠 있는 아이템 수나 낙하 완료에 관계없이 다음 아이템을 하나씩 생성합니다.
+    // 레이어마다 독립적으로, 아이템 수나 낙하 완료와 관계없이 하나씩 생성합니다.
     const spawn = () => {
       let roll = Math.random() * totalSpawnWeight;
-      const selected = fallingItemThemes.find(({ spawnWeight }) => {
+      const selected = themes.find(({ spawnWeight }) => {
         roll -= spawnWeight;
         return roll < 0;
       });
@@ -268,13 +302,13 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
       };
       setFallingItems(items => [...items, item]);
 
-      const delay = SPAWN_DELAY_MIN + Math.random() * (SPAWN_DELAY_MAX - SPAWN_DELAY_MIN);
+      const delay = spawnDelayMin + Math.random() * (spawnDelayMax - spawnDelayMin);
       timer = setTimeout(spawn, delay);
     };
 
-    timer = setTimeout(spawn, Math.random() * SPAWN_DELAY_MAX);
+    timer = setTimeout(spawn, Math.random() * spawnDelayMax);
     return () => clearTimeout(timer);
-  }, [reduceMotionEnabled]);
+  }, [config, reduceMotionEnabled]);
 
   if (reduceMotionEnabled) {
     return null;
@@ -289,7 +323,7 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
 
   return (
     <View
-      style={styles.container}
+      style={[styles.container, foreground && styles.foreground]}
       // 장식 레이어가 카운터와 슬라이드 모달의 터치를 가로채지 않게 합니다.
       pointerEvents="none"
       accessible={false}
@@ -309,14 +343,24 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
   );
 };
 
+const WinterFallingItems: React.FC<WinterFallingItemsProps> = props => (
+  <FallingItemsLayer {...props} config={foregroundConfig} foreground />
+);
+
+export const WinterSmallSnow: React.FC = () => (
+  <FallingItemsLayer config={smallSnowConfig} />
+);
+
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
+    // 화면 아래까지 내려간 이미지는 컨테이너 밖에서 보이지 않게 자릅니다.
+    overflow: 'hidden',
+  },
+  foreground: {
     // SlideModal의 zIndex가 50이므로 눈은 그보다 위에서 보이게 합니다.
     zIndex: 60,
     elevation: 60,
-    // 화면 아래까지 내려간 이미지는 컨테이너 밖에서 보이지 않게 자릅니다.
-    overflow: 'hidden',
   },
   item: {
     position: 'absolute',

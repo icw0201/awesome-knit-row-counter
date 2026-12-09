@@ -29,6 +29,10 @@ export const winterFallingItemImages = {
     require('./winter/falling-items/snow/snow-2.png'),
     require('./winter/falling-items/snow/snow-3.png'),
   ],
+  smallSnow: [
+    require('./winter/falling-items/snow/small-snow-1.png'),
+    require('./winter/falling-items/snow/small-snow-2.png'),
+  ],
   christmas: [
     require('./winter/falling-items/christmas/hat-1.png'),
     require('./winter/falling-items/christmas/hat-2.png'),

@@ -9,3 +9,13 @@ export const WINTER_FALLING_ITEM_THEME_CONFIG = [
   { theme: 'snow', spawnWeight: 5, sizeMultiplier: 1, fallDuration: 12000 },
   { theme: 'christmas', spawnWeight: 1, sizeMultiplier: 2, fallDuration: 20000 },
 ] as const;
+
+/** 배경의 작은 눈은 기존 낙하물과 별도의 간격으로 생성합니다. */
+export const WINTER_SMALL_SNOW_CONFIG = {
+  theme: 'smallSnow',
+  spawnWeight: 1,
+  sizeMultiplier: 0.375,
+  fallDuration: 28000,
+  spawnDelayMin: 2000,
+  spawnDelayMax: 3200,
+} as const;
