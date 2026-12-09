@@ -102,7 +102,7 @@ const PREMIUM_GOLD = '#FFD900';
 const WINTER_SNOW_BASE = '#C9E5F4';
 
 /** 겨울 이벤트 눈 장식 그림자 */
-const WINTER_SNOW_SHADOW = '#658999';
+const WINTER_SNOW_SHADOW = '#AEC5CC';
 
 /**
  * 프리미엄 구매 화면 유료 기능 패널 하단 LinearGradient 상단색.

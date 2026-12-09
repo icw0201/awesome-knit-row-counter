@@ -195,8 +195,8 @@ const FallingItem: React.FC<FallingItemProps> = ({
     });
     return {
       motion: { opacity, transform: [{ translateX }, { translateY }, { rotate }] },
-      // 그림자도 같은 등장·소멸 구간을 따르며 최대 불투명도는 50%입니다.
-      shadowOpacity: hasShadows ? Animated.multiply(opacity, 0.5) : undefined,
+      // 그림자도 같은 등장·소멸 구간을 따르며 완전히 나타났을 때는 불투명도 100%입니다.
+      shadowOpacity: hasShadows ? opacity : undefined,
     };
   }, [
     config.drift,
@@ -387,6 +387,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     overflow: 'hidden',
+    mixBlendMode: 'multiply',
     borderTopRightRadius: 16,
     borderBottomRightRadius: 16,
   },

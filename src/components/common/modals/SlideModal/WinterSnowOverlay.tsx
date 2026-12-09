@@ -45,8 +45,8 @@ const WinterSnowOverlay: React.FC = () => {
         accessible={false}
       >
         <View
-          className="absolute right-0 top-[-9px] opacity-50"
-          style={imageSize.image}
+          className="absolute right-0 top-[-9px]"
+          style={[imageSize.image, styles.multiply]}
           accessible={false}
         >
           <Svg width="100%" height="100%">
@@ -87,6 +87,9 @@ const WinterSnowOverlay: React.FC = () => {
 };
 
 const styles = StyleSheet.create({
+  multiply: {
+    mixBlendMode: 'multiply',
+  },
   raised: {
     transform: [{ translateY: -SNOW_RAISE_Y }],
   },
