@@ -653,6 +653,7 @@ const CounterDetail = () => {
 
       {WINTER_EVENT_THEME_ENABLED && (
         <WinterFallingItems
+          resolvedWidth={resolvedWidth}
           shadowRegions={[
             ...(screenSize === ScreenSize.LARGE && subSlideModalsEnabled
               ? [{

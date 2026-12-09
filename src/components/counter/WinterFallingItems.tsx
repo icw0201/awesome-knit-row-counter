@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   Animated,
   Easing,
   Image,
@@ -98,7 +97,7 @@ const smallSnowConfig = createLayerConfig(
 interface FallingItemProps {
   config: FallingItemConfig;
   screenHeight: number;
-  screenWidth: number;
+  layerWidth: number;
   shadowClips: FallingItemShadowRegion[];
   onFinish: (id: number) => void;
 }
@@ -113,7 +112,7 @@ export type FallingItemShadowRegion = {
 const FallingItem: React.FC<FallingItemProps> = ({
   config,
   screenHeight,
-  screenWidth,
+  layerWidth,
   shadowClips,
   onFinish,
 }) => {
@@ -186,7 +185,7 @@ const FallingItem: React.FC<FallingItemProps> = ({
     };
   }, [config.drift, config.rotation, fallProgress, swayProgress, screenHeight, hasShadows]);
 
-  const shadowLeft = screenWidth * (config.leftPercent / 100) + SHADOW_X_OFFSET;
+  const shadowLeft = layerWidth * (config.leftPercent / 100) + SHADOW_X_OFFSET;
 
   return (
     <>
@@ -228,21 +227,25 @@ const FallingItem: React.FC<FallingItemProps> = ({
 };
 
 interface WinterFallingItemsProps {
+  resolvedWidth: number;
   shadowRegions?: FallingItemShadowRegion[];
 }
 
-interface FallingItemsLayerProps extends WinterFallingItemsProps {
+interface FallingItemsLayerProps {
   config: ReturnType<typeof createLayerConfig>;
   foreground?: boolean;
+  resolvedWidth?: number;
+  shadowRegions?: FallingItemShadowRegion[];
 }
 
 const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
   config,
   foreground,
+  resolvedWidth,
   shadowRegions = [],
 }) => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
-  const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
+  const layerWidth = resolvedWidth ?? screenWidth;
   const [fallingItems, setFallingItems] = useState<FallingItemConfig[]>([]);
   const nextId = useRef(0);
   const removeItem = useCallback((id: number) => {
@@ -250,19 +253,8 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
   }, []);
 
   useEffect(() => {
-    // OS의 '동작 줄이기' 설정이 켜지거나 실행 중 변경되면 애니메이션을 숨깁니다.
-    AccessibilityInfo.isReduceMotionEnabled().then(setReduceMotionEnabled);
-    const subscription = AccessibilityInfo.addEventListener(
-      'reduceMotionChanged',
-      setReduceMotionEnabled,
-    );
-
-    return () => subscription.remove();
-  }, []);
-
-  useEffect(() => {
     const { totalSpawnWeight, themes, spawnDelayMin, spawnDelayMax } = config;
-    if (reduceMotionEnabled || totalSpawnWeight === 0) {
+    if (totalSpawnWeight === 0) {
       setFallingItems([]);
       return;
     }
@@ -308,11 +300,7 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
 
     timer = setTimeout(spawn, Math.random() * spawnDelayMax);
     return () => clearTimeout(timer);
-  }, [config, reduceMotionEnabled]);
-
-  if (reduceMotionEnabled) {
-    return null;
-  }
+  }, [config]);
 
   // 모달 영역에 위쪽 눈 장식 범위를 더한 클립을 모든 아이템이 공유합니다.
   const shadowClips = shadowRegions.map(region => ({
@@ -334,7 +322,7 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
           key={item.id}
           config={item}
           screenHeight={screenHeight}
-          screenWidth={screenWidth}
+          layerWidth={layerWidth}
           shadowClips={shadowClips}
           onFinish={removeItem}
         />
