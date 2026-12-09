@@ -474,7 +474,7 @@ const CounterDetail = () => {
         winterThemeEnabled={WINTER_EVENT_THEME_ENABLED}
       />
 
-      {WINTER_EVENT_THEME_ENABLED && <WinterSmallSnow />}
+      {WINTER_EVENT_THEME_ENABLED && <WinterSmallSnow screenSize={screenSize} />}
 
       {/* 중앙 콘텐츠 영역 */}
       <Animated.View
@@ -654,6 +654,7 @@ const CounterDetail = () => {
       {WINTER_EVENT_THEME_ENABLED && (
         <WinterFallingItems
           resolvedWidth={resolvedWidth}
+          screenSize={screenSize}
           shadowRegions={[
             ...(screenSize === ScreenSize.LARGE && subSlideModalsEnabled
               ? [{

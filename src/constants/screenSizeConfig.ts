@@ -26,6 +26,16 @@ export const getScreenSize = (height: number): ScreenSize => {
   return ScreenSize.LARGE;
 };
 
+/** 화면 크기에 따른 겨울 낙하물 표시 배율을 반환합니다. */
+export const getWinterFallingItemScale = (screenSize: ScreenSize): number => {
+  const config: Record<ScreenSize, number> = {
+    [ScreenSize.COMPACT]: 0.625,
+    [ScreenSize.SMALL]: 0.8,
+    [ScreenSize.LARGE]: 1,
+  };
+  return config[screenSize];
+};
+
 /**
  * 화면 크기에 따른 아이콘 크기를 반환합니다.
  * @param screenSize - 화면 크기

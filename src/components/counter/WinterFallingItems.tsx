@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { winterFallingItemImages } from '@assets/images';
+import { getWinterFallingItemScale, ScreenSize } from '@constants/screenSizeConfig';
 import { WINTER_FALLING_ITEM_THEME_CONFIG, WINTER_SMALL_SNOW_CONFIG } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
@@ -98,6 +99,7 @@ interface FallingItemProps {
   config: FallingItemConfig;
   screenHeight: number;
   layerWidth: number;
+  itemScale: number;
   shadowClips: FallingItemShadowRegion[];
   onFinish: (id: number) => void;
 }
@@ -113,6 +115,7 @@ const FallingItem: React.FC<FallingItemProps> = ({
   config,
   screenHeight,
   layerWidth,
+  itemScale,
   shadowClips,
   onFinish,
 }) => {
@@ -121,6 +124,10 @@ const FallingItem: React.FC<FallingItemProps> = ({
   const swayProgress = useAnimatedValue(0);
   const { source, size } = config.image;
   const hasShadows = shadowClips.length > 0;
+  const scaledSize = useMemo(() => ({
+    width: size.width * itemScale,
+    height: size.height * itemScale,
+  }), [itemScale, size.height, size.width]);
 
   useEffect(() => {
     // 항상 화면 위에서 시작하며, 낙하와 흔들림을 함께 시작합니다.
@@ -162,12 +169,12 @@ const FallingItem: React.FC<FallingItemProps> = ({
     // 이미지 전체가 화면 밖에서 출발해 하단보다 더 내려갑니다.
     const translateY = fallProgress.interpolate({
       inputRange: [0, 1],
-      outputRange: [-MAX_ITEM_SIZE, screenHeight + MAX_ITEM_SIZE],
+      outputRange: [-MAX_ITEM_SIZE * itemScale, screenHeight + MAX_ITEM_SIZE * itemScale],
     });
     // 별도의 진행도를 왕복시켜 좌우로 흔들리게 합니다.
     const translateX = swayProgress.interpolate({
       inputRange: [0, 1],
-      outputRange: [-config.drift, config.drift],
+      outputRange: [-config.drift * itemScale, config.drift * itemScale],
     });
     const rotate = fallProgress.interpolate({
       inputRange: [0, 1],
@@ -183,9 +190,18 @@ const FallingItem: React.FC<FallingItemProps> = ({
       // 그림자도 같은 등장·소멸 구간을 따르며 최대 불투명도는 50%입니다.
       shadowOpacity: hasShadows ? Animated.multiply(opacity, 0.5) : undefined,
     };
-  }, [config.drift, config.rotation, fallProgress, swayProgress, screenHeight, hasShadows]);
+  }, [
+    config.drift,
+    config.rotation,
+    fallProgress,
+    swayProgress,
+    screenHeight,
+    hasShadows,
+    itemScale,
+  ]);
 
-  const shadowLeft = layerWidth * (config.leftPercent / 100) + SHADOW_X_OFFSET;
+  const shadowLeft =
+    layerWidth * (config.leftPercent / 100) + SHADOW_X_OFFSET * itemScale;
 
   return (
     <>
@@ -198,12 +214,12 @@ const FallingItem: React.FC<FallingItemProps> = ({
             accessible={false}
             style={[
               styles.item,
-              size,
+              scaledSize,
               motion,
               {
                 left: shadowLeft,
                 // 클립 안에서도 원본과 같은 화면 좌표를 기준으로 움직이게 맞춥니다.
-                top: SHADOW_Y_OFFSET - clip.top,
+                top: SHADOW_Y_OFFSET * itemScale - clip.top,
                 opacity: shadowOpacity,
               },
             ]}
@@ -217,7 +233,7 @@ const FallingItem: React.FC<FallingItemProps> = ({
         accessible={false}
         style={[
           styles.item,
-          size,
+          scaledSize,
           motion,
           { left: `${config.leftPercent}%` },
         ]}
@@ -228,11 +244,13 @@ const FallingItem: React.FC<FallingItemProps> = ({
 
 interface WinterFallingItemsProps {
   resolvedWidth: number;
+  screenSize: ScreenSize;
   shadowRegions?: FallingItemShadowRegion[];
 }
 
 interface FallingItemsLayerProps {
   config: ReturnType<typeof createLayerConfig>;
+  screenSize: ScreenSize;
   foreground?: boolean;
   resolvedWidth?: number;
   shadowRegions?: FallingItemShadowRegion[];
@@ -240,12 +258,14 @@ interface FallingItemsLayerProps {
 
 const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
   config,
+  screenSize,
   foreground,
   resolvedWidth,
   shadowRegions = [],
 }) => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const layerWidth = resolvedWidth ?? screenWidth;
+  const itemScale = getWinterFallingItemScale(screenSize);
   const [fallingItems, setFallingItems] = useState<FallingItemConfig[]>([]);
   const nextId = useRef(0);
   const removeItem = useCallback((id: number) => {
@@ -323,6 +343,7 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
           config={item}
           screenHeight={screenHeight}
           layerWidth={layerWidth}
+          itemScale={itemScale}
           shadowClips={shadowClips}
           onFinish={removeItem}
         />
@@ -335,8 +356,8 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = props => (
   <FallingItemsLayer {...props} config={foregroundConfig} foreground />
 );
 
-export const WinterSmallSnow: React.FC = () => (
-  <FallingItemsLayer config={smallSnowConfig} />
+export const WinterSmallSnow: React.FC<{ screenSize: ScreenSize }> = ({ screenSize }) => (
+  <FallingItemsLayer config={smallSnowConfig} screenSize={screenSize} />
 );
 
 const styles = StyleSheet.create({
