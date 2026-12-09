@@ -15,7 +15,7 @@ import { WINTER_FALLING_ITEM_THEME_CONFIG } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
 // 이전 평균 생성 간격(약 1.28초)은 유지하되, 한 번에 하나씩 무작위 간격으로 생성합니다.
-const SPAWN_DELAY_MIN = 850;
+const SPAWN_DELAY_MIN = 500;
 const SPAWN_DELAY_MAX = 1700;
 
 // 아이템의 왼쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
