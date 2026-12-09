@@ -25,7 +25,7 @@ const SPAWN_DELAY_MAX = 1700;
 // 아이템의 왼쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
 const SHADOW_X_OFFSET = -18;
 const SHADOW_Y_OFFSET = 20;
-const MODAL_SNOW_OVERLAY_TOP_EXTENSION = 15;
+const MODAL_SNOW_OVERLAY_TOP_EXTENSION = 21;
 
 // 모든 이미지의 긴 변을 이 크기로 통일하며 원본 가로·세로 비율은 유지합니다.
 const BASE_ITEM_SIZE = 32;
