@@ -14,11 +14,6 @@ export const directionImages = {
 
 export const completeImage = require('./complete/complete_nomal.png');
 
-export const winterImages = {
-  groundSnow: require('./winter/accumulated-snow/ground-snow.png'),
-  snowOverlay: require('./winter/accumulated-snow/snow-overlay.png'),
-} as const;
-
 /**
  * 하늘에서 떨어지는 겨울 테마 이미지 모음.
  * 사용 세트와 비율은 constants/winterTheme.ts에서 선택합니다.
