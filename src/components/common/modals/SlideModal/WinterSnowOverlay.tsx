@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Mask, Rect } from 'react-native-svg';
 import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
@@ -12,6 +12,7 @@ import { appTheme } from '@styles/appTheme';
 const SNOW_SHADOW_Y_OFFSET = 6;
 const SNOW_SHADOW_X_PADDING = 8;
 const SNOW_SHADOW_MASK_ID = 'winter-snow-shadow-mask';
+const SNOW_RAISE_Y = 7;
 
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
@@ -39,7 +40,7 @@ const WinterSnowOverlay: React.FC = () => {
     <>
       <View
         className="absolute right-2 top-0 z-0 overflow-hidden"
-        style={imageSize.shadowClip}
+        style={[imageSize.shadowClip, styles.raised]}
         pointerEvents="none"
         accessible={false}
       >
@@ -70,7 +71,7 @@ const WinterSnowOverlay: React.FC = () => {
 
       <View
         className="absolute right-2 top-[-15px] z-[1] rounded-tr-2xl"
-        style={imageSize.image}
+        style={[imageSize.image, styles.raised]}
         pointerEvents="none"
         accessible={false}
       >
@@ -84,5 +85,11 @@ const WinterSnowOverlay: React.FC = () => {
     </>
   );
 };
+
+const styles = StyleSheet.create({
+  raised: {
+    transform: [{ translateY: -SNOW_RAISE_Y }],
+  },
+});
 
 export default WinterSnowOverlay;
