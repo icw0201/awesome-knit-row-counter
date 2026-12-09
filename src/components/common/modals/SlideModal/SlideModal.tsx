@@ -3,7 +3,7 @@ import { View, Dimensions, DimensionValue, StyleSheet } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ModalHandle } from './ModalHandle';
 import WinterSnowOverlay from './WinterSnowOverlay';
-import { WINTER_EVENT_THEME_ENABLED } from '@constants/config';
+import { isWinterThemeActive } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
 // ===== 타입 정의 =====
@@ -45,6 +45,7 @@ export const SlideModal: React.FC<SlideModalProps> = ({
   // - 닫힌 상태: translateX = handleWidth (핸들만 보임)
   // - 열린 상태: translateX = width (완전히 열림)
   const [translateX, setTranslateX] = useState(isOpen ? width : handleWidth);
+  const winterThemeEnabled = isWinterThemeActive();
 
   const modalRef = useRef<View>(null);
 
@@ -126,7 +127,7 @@ export const SlideModal: React.FC<SlideModalProps> = ({
         </LinearGradient>
       </View>
 
-      {WINTER_EVENT_THEME_ENABLED && (
+      {winterThemeEnabled && (
         <View
           pointerEvents="none"
           style={[

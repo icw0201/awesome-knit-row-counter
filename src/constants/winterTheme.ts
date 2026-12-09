@@ -1,3 +1,52 @@
+type AnnualDate = {
+  month: number;
+  day: number;
+};
+
+/** 겨울 테마와 크리스마스 낙하물의 매년 반복 노출 일정입니다. */
+export const WINTER_THEME_SCHEDULE = {
+  start: { month: 12, day: 1 },
+  end: { month: 2, day: 9 },
+  christmasStart: { month: 12, day: 1 },
+  christmasEnd: { month: 12, day: 31 },
+} as const;
+
+const toMonthDayNumber = ({ month, day }: AnnualDate) => month * 100 + day;
+
+/** 연말을 걸치는 기간을 포함해 매년 반복되는 일정 안에 있는지 확인합니다. */
+const isInAnnualDateRange = (
+  date: Date,
+  start: AnnualDate,
+  end: AnnualDate,
+) => {
+  const current = toMonthDayNumber({
+    month: date.getMonth() + 1,
+    day: date.getDate(),
+  });
+  const startValue = toMonthDayNumber(start);
+  const endValue = toMonthDayNumber(end);
+
+  return startValue <= endValue
+    ? current >= startValue && current <= endValue
+    : current >= startValue || current <= endValue;
+};
+
+/** 기기 현지 날짜를 기준으로 겨울 테마 노출 기간인지 확인합니다. */
+export const isWinterThemeActive = (date = new Date()) =>
+  isInAnnualDateRange(
+    date,
+    WINTER_THEME_SCHEDULE.start,
+    WINTER_THEME_SCHEDULE.end,
+  );
+
+/** 기기 현지 날짜를 기준으로 크리스마스 낙하물 노출 기간인지 확인합니다. */
+export const isChristmasFallingItemsActive = (date = new Date()) =>
+  isInAnnualDateRange(
+    date,
+    WINTER_THEME_SCHEDULE.christmasStart,
+    WINTER_THEME_SCHEDULE.christmasEnd,
+  );
+
 /** 겨울 눈 에셋의 공통 표시 배율 */
 export const WINTER_SNOW_SCALE = 4;
 
@@ -14,7 +63,7 @@ export const WINTER_SNOW_LAYOUT = {
 
 /**
  * 낙하 오브젝트 세트별 생성 가중치, 표시 배율, 낙하 시간(ms).
- * 크리스마스 기간이 끝나면 해당 항목을 빼거나 새 이미지 세트로 교체합니다.
+ * 크리스마스 항목은 WINTER_THEME_SCHEDULE 기간에 따라 자동으로 제외됩니다.
  */
 export const WINTER_FALLING_ITEM_THEME_CONFIG = [
   { theme: 'snow', spawnWeight: 5, sizeMultiplier: 1, fallDuration: 15000 },

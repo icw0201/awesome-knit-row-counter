@@ -18,8 +18,8 @@ import {
   SUB_COUNTER_ADD_KEY_CODES,
   SUB_COUNTER_SUBTRACT_KEY_CODES,
 } from '@constants/hardwareKeyCodes';
-import { WINTER_EVENT_THEME_ENABLED } from '@constants/config';
 import { getScreenSize, getIconSize, getProgressBarHeightPx, getTextClass, ScreenSize } from '@constants/screenSizeConfig';
+import { isWinterThemeActive } from '@constants/winterTheme';
 import {
   getEffectiveVoiceCommandSetting,
   getTooltipEnabledSetting,
@@ -61,6 +61,7 @@ const CounterDetail = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const { counterId } = route.params as { counterId: string };
+  const winterThemeEnabled = isWinterThemeActive();
 
   // 화면 크기 정보 (실제 렌더 영역과 동일한 좌표계 사용)
   const { height, width } = useWindowDimensions();
@@ -471,10 +472,10 @@ const CounterDetail = () => {
         addVoiceHint={voiceCommandSetting.addHint}
         subtractVoiceHint={voiceCommandSetting.subtractHint}
         disabled={isInputBlocked}
-        winterThemeEnabled={WINTER_EVENT_THEME_ENABLED}
+        winterThemeEnabled={winterThemeEnabled}
       />
 
-      {WINTER_EVENT_THEME_ENABLED && <WinterSmallSnow screenSize={screenSize} />}
+      {winterThemeEnabled && <WinterSmallSnow screenSize={screenSize} />}
 
       {/* 중앙 콘텐츠 영역 */}
       <Animated.View
@@ -651,7 +652,7 @@ const CounterDetail = () => {
         />
       )}
 
-      {WINTER_EVENT_THEME_ENABLED && (
+      {winterThemeEnabled && (
         <WinterFallingItems
           resolvedWidth={resolvedWidth}
           screenSize={screenSize}

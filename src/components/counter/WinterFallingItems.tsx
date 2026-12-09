@@ -11,7 +11,11 @@ import {
 } from 'react-native';
 import { winterFallingItemImages } from '@assets/images';
 import { getWinterFallingItemScale, ScreenSize } from '@constants/screenSizeConfig';
-import { WINTER_FALLING_ITEM_THEME_CONFIG, WINTER_SMALL_SNOW_CONFIG } from '@constants/winterTheme';
+import {
+  isChristmasFallingItemsActive,
+  WINTER_FALLING_ITEM_THEME_CONFIG,
+  WINTER_SMALL_SNOW_CONFIG,
+} from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
 // 전경 낙하물은 한 번에 하나씩 이 범위의 무작위 간격으로 생성합니다.
@@ -84,8 +88,12 @@ const createLayerConfig = (
   };
 };
 
+const activeForegroundThemeConfig = isChristmasFallingItemsActive()
+  ? WINTER_FALLING_ITEM_THEME_CONFIG
+  : WINTER_FALLING_ITEM_THEME_CONFIG.filter(({ theme }) => theme !== 'christmas');
+
 const foregroundConfig = createLayerConfig(
-  WINTER_FALLING_ITEM_THEME_CONFIG,
+  activeForegroundThemeConfig,
   SPAWN_DELAY_MIN,
   SPAWN_DELAY_MAX,
 );
