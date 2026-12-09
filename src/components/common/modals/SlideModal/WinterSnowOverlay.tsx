@@ -1,15 +1,17 @@
 import React, { useMemo } from 'react';
-import { Image, useWindowDimensions, View } from 'react-native';
-import { winterImages } from '@assets/images';
+import { useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, Mask, Rect } from 'react-native-svg';
+import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
+  WINTER_SNOW_LAYOUT,
   WINTER_SNOW_MAX_REFERENCE_WIDTH,
   WINTER_SNOW_SCALE,
 } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
 const SNOW_SHADOW_Y_OFFSET = 6;
-const groundSnowAsset = Image.resolveAssetSource(winterImages.groundSnow);
-const snowOverlayAsset = Image.resolveAssetSource(winterImages.snowOverlay);
+const SNOW_SHADOW_X_PADDING = 8;
+const SNOW_SHADOW_MASK_ID = 'winter-snow-shadow-mask';
 
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
@@ -19,14 +21,15 @@ const WinterSnowOverlay: React.FC = () => {
       WINTER_SNOW_MAX_REFERENCE_WIDTH,
     );
     const assetScale =
-      (referenceWidth / groundSnowAsset.width) * WINTER_SNOW_SCALE;
-    const width = snowOverlayAsset.width * assetScale;
-    const height = snowOverlayAsset.height * assetScale;
+      (referenceWidth / WINTER_SNOW_LAYOUT.groundWidth) * WINTER_SNOW_SCALE;
+    const height = WINTER_SNOW_LAYOUT.height * assetScale;
+    const width =
+      height * (WINTER_SNOW_LAYOUT.svgWidth / WINTER_SNOW_LAYOUT.svgHeight);
 
     return {
       image: { width, height },
       shadowClip: {
-        width,
+        width: width + SNOW_SHADOW_X_PADDING,
         height: height + SNOW_SHADOW_Y_OFFSET,
       },
     };
@@ -40,14 +43,29 @@ const WinterSnowOverlay: React.FC = () => {
         pointerEvents="none"
         accessible={false}
       >
-        <Image
-          source={winterImages.snowOverlay}
+        <View
           className="absolute right-0 top-[-9px] opacity-50"
           style={imageSize.image}
-          resizeMode="contain"
-          tintColor={appTheme.colors.winterSnowShadow}
           accessible={false}
-        />
+        >
+          <Svg width="100%" height="100%">
+            <Defs>
+              <Mask id={SNOW_SHADOW_MASK_ID} maskType="alpha">
+                <AccumulatedSnow
+                  width="100%"
+                  height="100%"
+                  preserveAspectRatio="xMaxYMid meet"
+                />
+              </Mask>
+            </Defs>
+            <Rect
+              width="100%"
+              height="100%"
+              fill={appTheme.colors.winterSnowShadow}
+              mask={`url(#${SNOW_SHADOW_MASK_ID})`}
+            />
+          </Svg>
+        </View>
       </View>
 
       <View
@@ -56,10 +74,10 @@ const WinterSnowOverlay: React.FC = () => {
         pointerEvents="none"
         accessible={false}
       >
-        <Image
-          source={winterImages.snowOverlay}
-          className="h-full w-full"
-          resizeMode="contain"
+        <AccumulatedSnow
+          width="100%"
+          height="100%"
+          preserveAspectRatio="xMaxYMid meet"
           accessible={false}
         />
       </View>

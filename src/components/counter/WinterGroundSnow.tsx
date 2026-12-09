@@ -1,33 +1,29 @@
 import React, { useMemo } from 'react';
-import { Image, useWindowDimensions, View } from 'react-native';
-import { winterImages } from '@assets/images';
+import { useWindowDimensions, View } from 'react-native';
+import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
+  WINTER_SNOW_LAYOUT,
   WINTER_SNOW_MAX_REFERENCE_WIDTH,
   WINTER_SNOW_SCALE,
 } from '@constants/winterTheme';
 
-const groundSnowAsset = Image.resolveAssetSource(winterImages.groundSnow);
-
 const WinterGroundSnow: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
-  const imageSize = useMemo(() => {
+  const imageHeight = useMemo(() => {
     const referenceWidth = Math.min(
       screenWidth,
       WINTER_SNOW_MAX_REFERENCE_WIDTH,
     );
     const assetScale =
-      (referenceWidth / groundSnowAsset.width) * WINTER_SNOW_SCALE;
+      (referenceWidth / WINTER_SNOW_LAYOUT.groundWidth) * WINTER_SNOW_SCALE;
 
-    return {
-      width: groundSnowAsset.width * assetScale,
-      height: groundSnowAsset.height * assetScale,
-    };
+    return WINTER_SNOW_LAYOUT.height * assetScale;
   }, [screenWidth]);
 
   return (
     <View
       className="absolute inset-x-0 bottom-0 items-center overflow-hidden"
-      style={{ height: imageSize.height }}
+      style={{ height: imageHeight }}
       pointerEvents="none"
       accessible={false}
     >
@@ -36,10 +32,10 @@ const WinterGroundSnow: React.FC = () => {
         pointerEvents="none"
         accessible={false}
       />
-      <Image
-        source={winterImages.groundSnow}
-        style={imageSize}
-        resizeMode="contain"
+      <AccumulatedSnow
+        width="100%"
+        height={imageHeight}
+        preserveAspectRatio="xMidYMid slice"
         accessible={false}
       />
     </View>
