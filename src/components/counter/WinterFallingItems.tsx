@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
   Animated,
@@ -14,13 +14,9 @@ import { winterFallingItemImages } from '@assets/images';
 import { WINTER_FALLING_ITEM_THEME_CONFIG } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
-// 모든 아이템이 화면 위에서 아래까지 내려가는 시간입니다.
-const FALL_DURATION = 9000;
-
-// 첫 진입과 반복 낙하 사이의 대기 시간을 매번 이 범위에서 무작위로 정합니다.
-const INITIAL_DELAY_MAX = 9000;
-const REPEAT_DELAY_MIN = 500;
-const REPEAT_DELAY_MAX = 4500;
+// 이전 평균 생성 간격(약 1.28초)은 유지하되, 한 번에 하나씩 무작위 간격으로 생성합니다.
+const SPAWN_DELAY_MIN = 850;
+const SPAWN_DELAY_MAX = 1700;
 
 // 아이템의 왼쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
 const SHADOW_X_OFFSET = -18;
@@ -43,43 +39,43 @@ type FallingItemImage = {
 /** 낙하 아이템 한 개의 모양과 움직임을 결정하는 값입니다. */
 type FallingItemConfig = {
   id: number;
-  images: readonly FallingItemImage[];
+  image: FallingItemImage;
+  fallDuration: number; // 화면 위에서 아래까지 내려가는 시간(ms)
   leftPercent: number; // 화면 왼쪽에서 얼마나 떨어진 위치에 내릴지(%)
   drift: number; // 좌우로 흔들리는 거리
+  swayDuration: number; // 좌우 흔들림의 한쪽 방향 이동 시간(ms)
   rotation: number; // 한 번 내려가는 동안 회전하는 각도
 };
 
 /**
- * 테마 설정의 count만큼 슬롯을 만들고, 각 슬롯에서 해당 테마의 전체 이미지를 사용합니다.
- * 현재는 눈 7개와 2배 크기의 크리스마스 2개이며, 설정은 constants/winterTheme.ts에서 합니다.
- * 슬롯마다 위치를 고르게 흩어 두고 매 렌더마다 바뀌지 않도록 모듈에서 한 번만 만듭니다.
+ * 생성 시 테마를 가중치로 고르고, 해당 테마의 전체 이미지 중 하나를 사용합니다.
+ * 현재 생성 비율은 눈 7 : 크리스마스 2이며, 배율과 낙하 속도도 winterTheme.ts에서 설정합니다.
  */
-const fallingItems: FallingItemConfig[] = WINTER_FALLING_ITEM_THEME_CONFIG
-  .flatMap(({ theme, count, sizeMultiplier }) => {
+const fallingItemThemes = WINTER_FALLING_ITEM_THEME_CONFIG.map(
+  ({ theme, spawnWeight, sizeMultiplier, fallDuration }) => {
     const sources: readonly ImageSourcePropType[] = winterFallingItemImages[theme];
-    // 원본 비율에 맞춘 크기는 테마별로 한 번만 계산해 슬롯이 공유합니다.
-    const images = sources.map(source => {
-      const { width, height } = Image.resolveAssetSource(source);
-      const scale = (BASE_ITEM_SIZE * sizeMultiplier) / Math.max(width, height);
-      return { source, size: { width: width * scale, height: height * scale } };
-    });
+    return {
+      theme,
+      spawnWeight,
+      fallDuration,
+      // 원본 비율에 맞춘 크기는 테마별로 한 번만 계산합니다.
+      images: sources.map(source => {
+        const { width, height } = Image.resolveAssetSource(source);
+        const scale = (BASE_ITEM_SIZE * sizeMultiplier) / Math.max(width, height);
+        return { source, size: { width: width * scale, height: height * scale } };
+      }),
+    };
+  },
+).filter(({ images, spawnWeight }) => images.length > 0 && spawnWeight > 0);
 
-    // 슬롯 수의 합이 동시에 화면에 존재할 수 있는 최대 개수입니다.
-    return Array.from({ length: count }, () => images);
-  })
-  .map((images, id) => ({
-    id,
-    images,
-    leftPercent: (id * 37 + 7) % 96,
-    drift: 8 + ((id * 7) % 18),
-    rotation: id % 2 === 0 ? 240 : -240,
-  }));
+const totalSpawnWeight = fallingItemThemes.reduce((sum, { spawnWeight }) => sum + spawnWeight, 0);
 
 interface FallingItemProps {
   config: FallingItemConfig;
   screenHeight: number;
   screenWidth: number;
   shadowClips: FallingItemShadowRegion[];
+  onFinish: (id: number) => void;
 }
 
 export type FallingItemShadowRegion = {
@@ -94,79 +90,48 @@ const FallingItem: React.FC<FallingItemProps> = ({
   screenHeight,
   screenWidth,
   shadowClips,
+  onFinish,
 }) => {
   // fallProgress: 위→아래 이동과 회전(0~1), swayProgress: 좌우 흔들림(0~1)
   const fallProgress = useAnimatedValue(0);
   const swayProgress = useAnimatedValue(0);
-  const imageCount = config.images.length;
-  const [sourceIndex, setSourceIndex] = useState(
-    () => Math.floor(Math.random() * imageCount),
-  );
-  const { source, size } = config.images[sourceIndex];
+  const { source, size } = config.image;
 
   useEffect(() => {
-    let stopped = false;
-    let delayTimer: ReturnType<typeof setTimeout>;
-    let fallAnimation: Animated.CompositeAnimation | null = null;
-    let swayAnimation: Animated.CompositeAnimation | null = null;
+    // 항상 화면 위에서 시작하며, 낙하와 흔들림을 함께 시작합니다.
+    fallProgress.setValue(0);
+    swayProgress.setValue(0);
 
     const swayTo = (toValue: number) => Animated.timing(swayProgress, {
       toValue,
-      duration: 1800 + config.id * 45,
+      duration: config.swayDuration,
       easing: Easing.inOut(Easing.sin),
       useNativeDriver: true,
     });
 
-    /**
-     * 낙하가 끝날 때마다 새로운 대기 시간을 뽑아 다음 낙하를 시작합니다.
-     * 반복 주기를 섞어 고정 패턴을 피하고, 한 타이머로 낙하와 흔들림을 함께 시작합니다.
-     */
-    const scheduleFall = (delay: number) => {
-      // 이전 진행값을 초기화해 대기 후 항상 화면 맨 위에서 나타나게 합니다.
-      fallProgress.setValue(0);
-      swayProgress.setValue(0);
+    const sway = Animated.loop(Animated.sequence([swayTo(1), swayTo(0)]));
+    const fall = Animated.timing(fallProgress, {
+      toValue: 1,
+      duration: config.fallDuration,
+      easing: Easing.linear,
+      // 레이아웃 계산 없이 네이티브 UI 스레드에서 애니메이션을 처리합니다.
+      useNativeDriver: true,
+    });
 
-      delayTimer = setTimeout(() => {
-        const sway = Animated.loop(Animated.sequence([swayTo(1), swayTo(0)]));
-        swayAnimation = sway;
-        fallAnimation = Animated.timing(fallProgress, {
-          toValue: 1,
-          duration: FALL_DURATION,
-          easing: Easing.linear,
-          // 레이아웃 계산 없이 네이티브 UI 스레드에서 애니메이션을 처리합니다.
-          useNativeDriver: true,
-        });
-
-        sway.start();
-        fallAnimation.start(({ finished }) => {
-          sway.stop();
-          if (!finished || stopped) {
-            return;
-          }
-
-          // 테마의 전체 이미지 중에서 직전에 나온 이미지만 빼고 무작위로 고릅니다.
-          if (imageCount > 1) {
-            const offset = 1 + Math.floor(Math.random() * (imageCount - 1));
-            setSourceIndex(index => (index + offset) % imageCount);
-          }
-          const delayUntilNextFall = REPEAT_DELAY_MIN
-            + Math.random() * (REPEAT_DELAY_MAX - REPEAT_DELAY_MIN);
-          scheduleFall(delayUntilNextFall);
-        });
-      }, delay);
-    };
-
-    scheduleFall(Math.random() * INITIAL_DELAY_MAX);
-
+    let active = true;
+    sway.start();
+    fall.start(({ finished }) => {
+      if (active && finished) {
+        sway.stop();
+        onFinish(config.id);
+      }
+    });
     return () => {
-      stopped = true;
-      clearTimeout(delayTimer);
-      fallAnimation?.stop();
-      swayAnimation?.stop();
-      fallProgress.setValue(0);
-      swayProgress.setValue(0);
+      active = false;
+      fall.stop();
+      sway.stop();
     };
-  }, [config.id, imageCount, fallProgress, swayProgress]);
+  }, [config, fallProgress, swayProgress, onFinish]);
 
   const { motion, shadowOpacity } = useMemo(() => {
     // 이미지 전체가 화면 밖에서 출발해 하단보다 더 내려갑니다.
@@ -245,6 +210,11 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
 }) => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const [reduceMotionEnabled, setReduceMotionEnabled] = useState(false);
+  const [fallingItems, setFallingItems] = useState<FallingItemConfig[]>([]);
+  const nextId = useRef(0);
+  const removeItem = useCallback((id: number) => {
+    setFallingItems(items => items.filter(item => item.id !== id));
+  }, []);
 
   useEffect(() => {
     // OS의 '동작 줄이기' 설정이 켜지거나 실행 중 변경되면 애니메이션을 숨깁니다.
@@ -257,11 +227,60 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
     return () => subscription.remove();
   }, []);
 
+  useEffect(() => {
+    if (reduceMotionEnabled || totalSpawnWeight === 0) {
+      setFallingItems([]);
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout>;
+    const lastImageIndexes = new Map<string, number>();
+
+    // 이미 떠 있는 아이템 수나 낙하 완료에 관계없이 다음 아이템을 하나씩 생성합니다.
+    const spawn = () => {
+      let roll = Math.random() * totalSpawnWeight;
+      const selected = fallingItemThemes.find(({ spawnWeight }) => {
+        roll -= spawnWeight;
+        return roll < 0;
+      });
+      if (!selected) {
+        return;
+      }
+
+      const { theme, images, fallDuration } = selected;
+      const previousIndex = lastImageIndexes.get(theme);
+      // 같은 테마에서 직전에 나온 이미지만 피합니다.
+      const imageIndex = previousIndex === undefined || images.length === 1
+        ? Math.floor(Math.random() * images.length)
+        : (previousIndex + 1 + Math.floor(Math.random() * (images.length - 1))) % images.length;
+      lastImageIndexes.set(theme, imageIndex);
+
+      const id = nextId.current++;
+      const item: FallingItemConfig = {
+        id,
+        image: images[imageIndex],
+        fallDuration,
+        // 생성될 때 위치를 분산시키고 낙하 중에는 바꾸지 않습니다.
+        leftPercent: (id * 37 + 7) % 96,
+        drift: 8 + ((id * 7) % 18),
+        swayDuration: 1800 + Math.random() * 360,
+        rotation: id % 2 === 0 ? 240 : -240,
+      };
+      setFallingItems(items => [...items, item]);
+
+      const delay = SPAWN_DELAY_MIN + Math.random() * (SPAWN_DELAY_MAX - SPAWN_DELAY_MIN);
+      timer = setTimeout(spawn, delay);
+    };
+
+    timer = setTimeout(spawn, Math.random() * SPAWN_DELAY_MAX);
+    return () => clearTimeout(timer);
+  }, [reduceMotionEnabled]);
+
   if (reduceMotionEnabled) {
     return null;
   }
 
-  // 모달 영역에 위쪽 눈 장식 범위를 더한 클립을 모든 슬롯이 공유합니다.
+  // 모달 영역에 위쪽 눈 장식 범위를 더한 클립을 모든 아이템이 공유합니다.
   const shadowClips = shadowRegions.map(region => ({
     ...region,
     top: region.top - MODAL_SNOW_OVERLAY_TOP_EXTENSION,
@@ -283,6 +302,7 @@ const WinterFallingItems: React.FC<WinterFallingItemsProps> = ({
           screenHeight={screenHeight}
           screenWidth={screenWidth}
           shadowClips={shadowClips}
+          onFinish={removeItem}
         />
       ))}
     </View>
