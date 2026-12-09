@@ -83,17 +83,17 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
       pointerEvents="none"
       accessible={false}
     >
-      <View
-        className="absolute inset-x-0 bottom-0 bg-winter-snow"
-        style={{ top: imageHeight * 0.55 }}
-        pointerEvents="none"
-        accessible={false}
-      />
       <AccumulatedSnow
         style={styles.snowEdge}
         width="100%"
         height={imageHeight}
         preserveAspectRatio="xMidYMid slice"
+        accessible={false}
+      />
+      <View
+        className="absolute inset-x-0 bottom-0 bg-winter-snow"
+        style={{ top: imageHeight * 0.55 }}
+        pointerEvents="none"
         accessible={false}
       />
     </View>
