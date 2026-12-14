@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
+  WINTER_SNOW_ACTIVITY_COUNT_AT_MIN,
   WINTER_SNOW_ACTIVITY_COUNT_AT_MAX,
   WINTER_SNOW_LAYOUT,
   WINTER_SNOW_MAX_REFERENCE_WIDTH,
@@ -38,13 +39,15 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
     return WINTER_SNOW_LAYOUT.height * assetScale;
   }, [screenWidth]);
   const snowHeightPercent = useMemo(() => {
-    // 최소 높이부터 화면별 최대 높이까지 활동량에 비례해 눈을 쌓습니다.
+    // 첫 표시 횟수의 최소 높이부터 화면별 최대 높이까지 활동량에 비례해 눈을 쌓습니다.
     const safeMaxHeightPercent = Math.max(
       WINTER_SNOW_MIN_HEIGHT_PERCENT,
       maxHeightPercent,
     );
     const progress = Math.min(
-      activityCount / WINTER_SNOW_ACTIVITY_COUNT_AT_MAX,
+      Math.max(activityCount - WINTER_SNOW_ACTIVITY_COUNT_AT_MIN, 0) /
+        (WINTER_SNOW_ACTIVITY_COUNT_AT_MAX -
+          WINTER_SNOW_ACTIVITY_COUNT_AT_MIN),
       1,
     );
 
@@ -55,31 +58,17 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
   }, [activityCount, maxHeightPercent]);
 
   useEffect(() => {
-    // 활동 기록 변경을 즉시 반영하고 날짜가 바뀌면 오늘의 누적값으로 초기화합니다.
+    // 활동 기록 변경을 즉시 반영합니다.
     const unsubscribe = subscribeWinterActivity(setActivityCount);
-    let midnightTimeout: ReturnType<typeof setTimeout>;
-
-    const scheduleMidnightReset = () => {
-      const now = new Date();
-      const nextMidnight = new Date(
-        now.getFullYear(),
-        now.getMonth(),
-        now.getDate() + 1,
-      );
-
-      midnightTimeout = setTimeout(() => {
-        setActivityCount(getTodayWinterActivityCount());
-        scheduleMidnightReset();
-      }, nextMidnight.getTime() - now.getTime() + 100);
-    };
-
-    scheduleMidnightReset();
 
     return () => {
       unsubscribe();
-      clearTimeout(midnightTimeout);
     };
   }, []);
+
+  if (activityCount < WINTER_SNOW_ACTIVITY_COUNT_AT_MIN) {
+    return null;
+  }
 
   return (
     <View

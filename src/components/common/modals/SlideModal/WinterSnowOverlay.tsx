@@ -1,13 +1,18 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, Mask, Rect } from 'react-native-svg';
 import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
+  WINTER_SNOW_ACTIVITY_COUNT_AT_MIN,
   WINTER_SNOW_LAYOUT,
   WINTER_SNOW_MAX_REFERENCE_WIDTH,
   WINTER_SNOW_SCALE,
 } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
+import {
+  getTodayWinterActivityCount,
+  subscribeWinterActivity,
+} from '@storage/winterActivity';
 
 // 눈 그림자가 잘리지 않도록 실제 이미지보다 아래와 좌우에 여유 공간을 둡니다.
 const SNOW_SHADOW_Y_OFFSET = 6;
@@ -18,6 +23,9 @@ const SNOW_RAISE_Y = 7;
 
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
+  const [activityCount, setActivityCount] = useState(() =>
+    getTodayWinterActivityCount(),
+  );
   const imageSize = useMemo(() => {
     // 화면이 넓어져도 눈의 두께는 모바일 기준 크기 이상으로 커지지 않게 제한합니다.
     const referenceWidth = Math.min(
@@ -38,6 +46,19 @@ const WinterSnowOverlay: React.FC = () => {
       },
     };
   }, [screenWidth]);
+
+  useEffect(() => {
+    // 활동 기록 변경을 즉시 반영합니다.
+    const unsubscribe = subscribeWinterActivity(setActivityCount);
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  if (activityCount < WINTER_SNOW_ACTIVITY_COUNT_AT_MIN) {
+    return null;
+  }
 
   return (
     <>

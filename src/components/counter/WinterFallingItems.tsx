@@ -14,8 +14,13 @@ import { getWinterFallingItemScale, ScreenSize } from '@constants/screenSizeConf
 import {
   isChristmasFallingItemsActive,
   WINTER_FALLING_ITEM_THEME_CONFIG,
+  WINTER_SNOW_ACTIVITY_COUNT_AT_MIN,
   WINTER_SMALL_SNOW_CONFIG,
 } from '@constants/winterTheme';
+import {
+  getTodayWinterActivityCount,
+  subscribeWinterActivity,
+} from '@storage/winterActivity';
 import { appTheme } from '@styles/appTheme';
 
 // 전경 낙하물은 한 번에 하나씩 이 범위의 무작위 간격으로 생성합니다.
@@ -262,6 +267,7 @@ interface FallingItemsLayerProps {
   foreground?: boolean;
   resolvedWidth?: number;
   shadowRegions?: FallingItemShadowRegion[];
+  snowOverlayActive?: boolean;
 }
 
 const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
@@ -270,6 +276,7 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
   foreground,
   resolvedWidth,
   shadowRegions = [],
+  snowOverlayActive = false,
 }) => {
   const { height: screenHeight, width: screenWidth } = useWindowDimensions();
   const layerWidth = resolvedWidth ?? screenWidth;
@@ -339,11 +346,14 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
     return () => clearTimeout(timer);
   }, [config]);
 
-  // 모달 영역에 위쪽 눈 장식 범위를 더한 클립을 모든 아이템이 공유합니다.
+  // 눈 장식이 표시될 때만 모달 위쪽 장식 범위까지 그림자 클립을 확장합니다.
+  const shadowTopExtension = snowOverlayActive
+    ? MODAL_SNOW_OVERLAY_TOP_EXTENSION
+    : 0;
   const shadowClips = shadowRegions.map(region => ({
     ...region,
-    top: region.top - MODAL_SNOW_OVERLAY_TOP_EXTENSION,
-    height: region.height + MODAL_SNOW_OVERLAY_TOP_EXTENSION,
+    top: region.top - shadowTopExtension,
+    height: region.height + shadowTopExtension,
   }));
 
   return (
@@ -369,9 +379,31 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
   );
 };
 
-const WinterFallingItems: React.FC<WinterFallingItemsProps> = props => (
-  <FallingItemsLayer {...props} config={foregroundConfig} foreground />
-);
+const WinterFallingItems: React.FC<WinterFallingItemsProps> = props => {
+  const [activityCount, setActivityCount] = useState(() =>
+    getTodayWinterActivityCount(),
+  );
+
+  useEffect(() => {
+    // 활동 기록 변경을 즉시 반영합니다.
+    const unsubscribe = subscribeWinterActivity(setActivityCount);
+
+    return () => {
+      unsubscribe();
+    };
+  }, []);
+
+  return (
+    <FallingItemsLayer
+      {...props}
+      config={foregroundConfig}
+      foreground
+      snowOverlayActive={
+        activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN
+      }
+    />
+  );
+};
 
 export const WinterSmallSnow: React.FC<{ screenSize: ScreenSize }> = ({ screenSize }) => (
   <FallingItemsLayer config={smallSnowConfig} screenSize={screenSize} />
