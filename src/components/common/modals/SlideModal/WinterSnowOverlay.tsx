@@ -9,14 +9,17 @@ import {
 } from '@constants/winterTheme';
 import { appTheme } from '@styles/appTheme';
 
+// 눈 그림자가 잘리지 않도록 실제 이미지보다 아래와 좌우에 여유 공간을 둡니다.
 const SNOW_SHADOW_Y_OFFSET = 6;
 const SNOW_SHADOW_X_PADDING = 8;
 const SNOW_SHADOW_MASK_ID = 'winter-snow-shadow-mask';
+// 모달 상단 경계 위로 눈이 쌓여 보이게 전체 장식을 위로 올립니다.
 const SNOW_RAISE_Y = 7;
 
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
   const imageSize = useMemo(() => {
+    // 화면이 넓어져도 눈의 두께는 모바일 기준 크기 이상으로 커지지 않게 제한합니다.
     const referenceWidth = Math.min(
       screenWidth,
       WINTER_SNOW_MAX_REFERENCE_WIDTH,
@@ -38,6 +41,7 @@ const WinterSnowOverlay: React.FC = () => {
 
   return (
     <>
+      {/* 원본 눈 모양을 마스크로 사용해 모달 위에 곱하기 방식의 그림자를 만듭니다. */}
       <View
         className="absolute right-2 top-0 z-0 overflow-hidden"
         style={[imageSize.shadowClip, styles.raised]}
@@ -69,6 +73,7 @@ const WinterSnowOverlay: React.FC = () => {
         </View>
       </View>
 
+      {/* 그림자 위에 실제 눈 이미지를 겹쳐 쌓인 눈의 밝은 표면을 표시합니다. */}
       <View
         className="absolute right-2 top-[-15px] z-[1] rounded-tr-2xl"
         style={[imageSize.image, styles.raised]}
