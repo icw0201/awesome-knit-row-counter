@@ -6,7 +6,7 @@ type AnnualDate = {
 /** 겨울 테마와 크리스마스 낙하물의 매년 반복 노출 일정입니다. */
 export const WINTER_THEME_SCHEDULE = {
   start: { month: 12, day: 1 },
-  end: { month: 2, day: 9 },
+  end: { month: 2, day: 9 }, //27년 설 마지막 날, 다른 해에는 변동 가능성 있음
   christmasStart: { month: 12, day: 1 },
   christmasEnd: { month: 12, day: 31 },
 } as const;

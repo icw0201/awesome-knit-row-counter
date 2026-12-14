@@ -14,6 +14,7 @@ import {
 } from '@storage/winterActivity';
 
 interface WinterGroundSnowProps {
+  /** 활동량이 최대일 때 바닥 눈이 차지할 화면 높이 비율 */
   maxHeightPercent: number;
 }
 
@@ -21,10 +22,12 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
   maxHeightPercent,
 }) => {
   const { width: screenWidth } = useWindowDimensions();
+  // 오늘 발생한 카운터 활동 횟수에 맞춰 눈의 누적 높이를 갱신합니다.
   const [activityCount, setActivityCount] = useState(() =>
     getTodayWinterActivityCount(),
   );
   const imageHeight = useMemo(() => {
+    // 넓은 화면에서도 눈 가장자리의 두께가 모바일 기준 이상 커지지 않게 제한합니다.
     const referenceWidth = Math.min(
       screenWidth,
       WINTER_SNOW_MAX_REFERENCE_WIDTH,
@@ -35,6 +38,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
     return WINTER_SNOW_LAYOUT.height * assetScale;
   }, [screenWidth]);
   const snowHeightPercent = useMemo(() => {
+    // 최소 높이부터 화면별 최대 높이까지 활동량에 비례해 눈을 쌓습니다.
     const safeMaxHeightPercent = Math.max(
       WINTER_SNOW_MIN_HEIGHT_PERCENT,
       maxHeightPercent,
@@ -51,6 +55,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
   }, [activityCount, maxHeightPercent]);
 
   useEffect(() => {
+    // 활동 기록 변경을 즉시 반영하고 날짜가 바뀌면 오늘의 누적값으로 초기화합니다.
     const unsubscribe = subscribeWinterActivity(setActivityCount);
     let midnightTimeout: ReturnType<typeof setTimeout>;
 
@@ -83,6 +88,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
       pointerEvents="none"
       accessible={false}
     >
+      {/* SVG로 쌓인 눈의 불규칙한 윗면을 표시합니다. */}
       <AccumulatedSnow
         style={styles.snowEdge}
         width="100%"
@@ -90,6 +96,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
         preserveAspectRatio="xMidYMid slice"
         accessible={false}
       />
+      {/* SVG 아래 영역을 같은 색으로 채워 눈 높이가 늘어나도 빈틈이 생기지 않게 합니다. */}
       <View
         className="absolute inset-x-0 bottom-0 bg-winter-snow"
         style={{ top: imageHeight * 0.55 }}
