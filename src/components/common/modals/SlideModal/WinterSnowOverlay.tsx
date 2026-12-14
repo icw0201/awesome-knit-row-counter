@@ -1,5 +1,12 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Animated,
+  Easing,
+  StyleSheet,
+  useAnimatedValue,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import Svg, { Defs, Mask, Rect } from 'react-native-svg';
 import AccumulatedSnow from '@assets/images/winter/accumulated-snow/accumulated-snow.svg';
 import {
@@ -20,11 +27,18 @@ const SNOW_SHADOW_X_PADDING = 8;
 const SNOW_SHADOW_MASK_ID = 'winter-snow-shadow-mask';
 // 모달 상단 경계 위로 눈이 쌓여 보이게 전체 장식을 위로 올립니다.
 const SNOW_RAISE_Y = 7;
+const SNOW_FADE_DURATION = 3000;
 
 const WinterSnowOverlay: React.FC = () => {
   const { width: screenWidth } = useWindowDimensions();
   const [activityCount, setActivityCount] = useState(() =>
     getTodayWinterActivityCount(),
+  );
+  const snowOpacity = useAnimatedValue(
+    activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN ? 1 : 0,
+  );
+  const wasSnowVisible = useRef(
+    activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN,
   );
   const imageSize = useMemo(() => {
     // 화면이 넓어져도 눈의 두께는 모바일 기준 크기 이상으로 커지지 않게 제한합니다.
@@ -56,16 +70,43 @@ const WinterSnowOverlay: React.FC = () => {
     };
   }, []);
 
-  if (activityCount < WINTER_SNOW_ACTIVITY_COUNT_AT_MIN) {
-    return null;
-  }
+  useEffect(() => {
+    const isSnowVisible =
+      activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN;
+    const shouldFadeIn = isSnowVisible && !wasSnowVisible.current;
+    wasSnowVisible.current = isSnowVisible;
+
+    snowOpacity.stopAnimation();
+
+    if (!isSnowVisible) {
+      snowOpacity.setValue(0);
+      return;
+    }
+
+    if (!shouldFadeIn) {
+      snowOpacity.setValue(1);
+      return;
+    }
+
+    // 미리 렌더링해 둔 눈 장식을 최초 활성화할 때 부드럽게 드러냅니다.
+    snowOpacity.setValue(0);
+    const animation = Animated.timing(snowOpacity, {
+      toValue: 1,
+      duration: SNOW_FADE_DURATION,
+      easing: Easing.in(Easing.cubic),
+      useNativeDriver: true,
+    });
+    animation.start();
+
+    return () => animation.stop();
+  }, [activityCount, snowOpacity]);
 
   return (
     <>
       {/* 원본 눈 모양을 마스크로 사용해 모달 위에 곱하기 방식의 그림자를 만듭니다. */}
-      <View
+      <Animated.View
         className="absolute right-2 top-0 z-0 overflow-hidden"
-        style={[imageSize.shadowClip, styles.raised]}
+        style={[imageSize.shadowClip, styles.raised, { opacity: snowOpacity }]}
         pointerEvents="none"
         accessible={false}
       >
@@ -92,12 +133,12 @@ const WinterSnowOverlay: React.FC = () => {
             />
           </Svg>
         </View>
-      </View>
+      </Animated.View>
 
       {/* 그림자 위에 실제 눈 이미지를 겹쳐 쌓인 눈의 밝은 표면을 표시합니다. */}
-      <View
+      <Animated.View
         className="absolute right-2 top-[-15px] z-[1] rounded-tr-2xl"
-        style={[imageSize.image, styles.raised]}
+        style={[imageSize.image, styles.raised, { opacity: snowOpacity }]}
         pointerEvents="none"
         accessible={false}
       >
@@ -107,7 +148,7 @@ const WinterSnowOverlay: React.FC = () => {
           preserveAspectRatio="xMaxYMid meet"
           accessible={false}
         />
-      </View>
+      </Animated.View>
     </>
   );
 };
