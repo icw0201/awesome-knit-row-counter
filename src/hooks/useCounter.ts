@@ -9,6 +9,7 @@ import Sound from 'react-native-sound';
 import { getStoredItems, updateItem } from '@storage/storage';
 import { Way, Counter, SectionRecord, EditLogType } from '@storage/types';
 import { getSoundSetting, getVibrationSetting, getAutoPlayElapsedTimeSetting } from '@storage/settings';
+import { recordWinterActivityIncrease } from '@storage/winterActivity';
 import { getCurrentDate, getCurrentTime } from '@utils/timeUtils';
 
 const MAX_SECTION_RECORDS = 30;
@@ -551,6 +552,7 @@ export const useCounter = ({ counterId }: UseCounterProps): UseCounterReturn => 
     }
     updateItem(counter.id, updateData);
     setCounter({ ...counter, count: newCount, way: newWay ?? counter.way, sectionRecords: updatedSectionRecords });
+    recordWinterActivityIncrease();
 
     triggerHaptics();
     playSound();
@@ -739,6 +741,7 @@ export const useCounter = ({ counterId }: UseCounterProps): UseCounterReturn => 
 
     await updateItem(counter.id, updatedCounter);
     setCounter(updatedCounter);
+    recordWinterActivityIncrease();
   }, [counter, playSound, triggerHaptics, getReversedWayIfWayIsChange, addSectionRecord]);
 
   const handleSubSubtract = useCallback(async (voiceCommand?: string) => {

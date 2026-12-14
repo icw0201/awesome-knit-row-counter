@@ -22,6 +22,12 @@ export const EMPHASIS_RED: string;
 /** 테마와 무관한 프리미엄(IAP) 표시 별 등 고정 골드 */
 export const PREMIUM_GOLD: string;
 
+/** 겨울 이벤트의 쌓인 눈 아래 영역 */
+export const WINTER_SNOW_BASE: string;
+
+/** 겨울 이벤트 눈 장식 그림자 */
+export const WINTER_SNOW_SHADOW: string;
+
 /** 프리미엄 구매 화면 유료 기능 패널 하단 그라데이션(상단 정지색, gray-600 @ 0.14) */
 export const PREMIUM_FEATURES_PANEL_SHADOW_GRADIENT_TOP: string;
 

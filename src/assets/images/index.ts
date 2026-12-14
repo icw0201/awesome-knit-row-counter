@@ -15,6 +15,35 @@ export const directionImages = {
 export const completeImage = require('./complete/complete_nomal.png');
 
 /**
+ * 하늘에서 떨어지는 겨울 테마 이미지 모음.
+ * 사용 세트와 비율은 constants/winterTheme.ts에서 선택합니다.
+ */
+export const winterFallingItemImages = {
+  snow: [
+    require('./winter/falling-items/snow/snow-1.png'),
+    require('./winter/falling-items/snow/snow-2.png'),
+    require('./winter/falling-items/snow/snow-3.png'),
+  ],
+  smallSnow: [
+    require('./winter/falling-items/snow/small-snow-1.png'),
+    require('./winter/falling-items/snow/small-snow-2.png'),
+  ],
+  christmas: [
+    require('./winter/falling-items/christmas/hat-1.png'),
+    require('./winter/falling-items/christmas/hat-2.png'),
+    require('./winter/falling-items/christmas/hat-3.png'),
+    require('./winter/falling-items/christmas/wreath-1.png'),
+    require('./winter/falling-items/christmas/wreath-2.png'),
+    require('./winter/falling-items/christmas/gift-1.png'),
+    require('./winter/falling-items/christmas/gift-2.png'),
+    require('./winter/falling-items/christmas/mittens-1.png'),
+    require('./winter/falling-items/christmas/mittens-2.png'),
+    require('./winter/falling-items/christmas/stocking-1.png'),
+    require('./winter/falling-items/christmas/stocking-2.png'),
+  ],
+} as const;
+
+/**
  * 프리미엄 구매 화면 가로 캐러셀
  * 순서: 유료 기능 2종 → 앱 테마 순(anyBlue→lavender→honeyBanana→olive→gray)마다 프로젝트 목록 → 카운터
  * (애니블루는 목록 스샷 없음 → 카운터만)
