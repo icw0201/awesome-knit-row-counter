@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Dimensions, DimensionValue, StyleSheet } from 'react-native';
+import { View, Dimensions, DimensionValue } from 'react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ModalHandle } from './ModalHandle';
 import WinterSnowOverlay from './WinterSnowOverlay';
@@ -129,20 +129,18 @@ export const SlideModal: React.FC<SlideModalProps> = ({
 
       {winterThemeEnabled && (
         <View
+          className="absolute z-[3]"
           pointerEvents="none"
-          style={[
-            styles.winterSnowOverlay,
-            {
-              top: centerY,
-              left: -width,
-              width,
-              height,
-              transform: [
-                { translateX },
-                { translateY: -height / 2 },
-              ],
-            },
-          ]}
+          style={{
+            top: centerY,
+            left: -width,
+            width,
+            height,
+            transform: [
+              { translateX },
+              { translateY: -height / 2 },
+            ],
+          }}
         >
           <WinterSnowOverlay />
         </View>
@@ -185,10 +183,3 @@ export const SlideModal: React.FC<SlideModalProps> = ({
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  winterSnowOverlay: {
-    position: 'absolute',
-    zIndex: 3,
-  },
-});
