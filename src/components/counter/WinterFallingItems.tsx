@@ -289,11 +289,19 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
 
     let timer: ReturnType<typeof setTimeout>;
     const lastImageIndexes = new Map<string, number>();
+    let previousTheme: FallingThemeConfig['theme'] | undefined;
 
     // 레이어마다 독립적으로, 아이템 수나 낙하 완료와 관계없이 하나씩 생성합니다.
     const spawn = () => {
-      let roll = Math.random() * totalSpawnWeight;
-      const selected = themes.find(({ spawnWeight }) => {
+      // 크리스마스 오브젝트 다음에는 크리스마스 테마를 후보에서 제외합니다.
+      const selectableThemes = previousTheme === 'christmas'
+        ? themes.filter(({ theme }) => theme !== 'christmas')
+        : themes;
+      const selectableTotalWeight = previousTheme === 'christmas'
+        ? selectableThemes.reduce((sum, { spawnWeight }) => sum + spawnWeight, 0)
+        : totalSpawnWeight;
+      let roll = Math.random() * selectableTotalWeight;
+      const selected = selectableThemes.find(({ spawnWeight }) => {
         roll -= spawnWeight;
         return roll < 0;
       });
@@ -302,6 +310,7 @@ const FallingItemsLayer: React.FC<FallingItemsLayerProps> = ({
       }
 
       const { theme, images, fallDuration } = selected;
+      previousTheme = theme;
       const previousIndex = lastImageIndexes.get(theme);
       // 같은 테마에서 직전에 나온 이미지만 피합니다.
       const imageIndex = previousIndex === undefined || images.length === 1
