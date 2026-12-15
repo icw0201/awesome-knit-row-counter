@@ -27,6 +27,10 @@ import { appTheme } from '@styles/appTheme';
 const SPAWN_DELAY_MIN = 500;
 const SPAWN_DELAY_MAX = 1700;
 
+// 전경과 배경 모두 낙하 시간은 유지하고 생성 간격만 더 늘려 동시에 보이는 양을 줄입니다.
+const FALL_DURATION_MULTIPLIER = 1.5;
+const SPAWN_DELAY_MULTIPLIER = 2.5;
+
 // 아이템의 왼쪽 아래로 떨어지는 그림자 거리와 모달 위 눈 장식 영역입니다.
 const SHADOW_X_OFFSET = -18;
 const SHADOW_Y_OFFSET = 20;
@@ -75,7 +79,7 @@ const createLayerConfig = (
     return {
       theme,
       spawnWeight,
-      fallDuration,
+      fallDuration: fallDuration * FALL_DURATION_MULTIPLIER,
       // 원본 비율에 맞춘 크기는 테마별로 한 번만 계산합니다.
       images: sources.map(source => {
         const { width, height } = Image.resolveAssetSource(source);
@@ -88,8 +92,8 @@ const createLayerConfig = (
   return {
     themes,
     totalSpawnWeight: themes.reduce((sum, { spawnWeight }) => sum + spawnWeight, 0),
-    spawnDelayMin,
-    spawnDelayMax,
+    spawnDelayMin: spawnDelayMin * SPAWN_DELAY_MULTIPLIER,
+    spawnDelayMax: spawnDelayMax * SPAWN_DELAY_MULTIPLIER,
   };
 };
 
