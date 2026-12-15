@@ -1,6 +1,6 @@
 // src/screens/CounterDetail.tsx
 
-import { useLayoutEffect, useCallback, useState, useRef, useEffect } from 'react';
+import { useLayoutEffect, useCallback, useState, useRef, useEffect, useSyncExternalStore } from 'react';
 import { View, useWindowDimensions, Animated, LayoutChangeEvent, Platform } from 'react-native';
 import { SafeAreaView, useSafeAreaInsets, Edge } from 'react-native-safe-area-context';
 import { useNavigation, useRoute, useFocusEffect } from '@react-navigation/native';
@@ -22,9 +22,11 @@ import { getScreenSize, getIconSize, getProgressBarHeightPx, getTextClass, Scree
 import { isWinterThemeActive } from '@constants/winterTheme';
 import {
   getEffectiveVoiceCommandSetting,
+  getEventAnimationEnabledSetting,
   getTooltipEnabledSetting,
   getSubSlideModalsEnabledSetting,
   setSubSlideModalsEnabledSetting,
+  subscribeEventAnimationEnabledSettingChange,
   subscribeSubSlideModalsEnabledSettingChange,
 } from '@storage/settings';
 import { screenStyles } from '@styles/screenStyles';
@@ -62,6 +64,11 @@ const CounterDetail = () => {
   const route = useRoute();
   const { counterId } = route.params as { counterId: string };
   const winterThemeEnabled = isWinterThemeActive();
+  const eventAnimationEnabled = useSyncExternalStore(
+    subscribeEventAnimationEnabledSettingChange,
+    getEventAnimationEnabledSetting,
+  );
+  const showWinterFallingItems = winterThemeEnabled && eventAnimationEnabled;
 
   // 화면 크기 정보 (실제 렌더 영역과 동일한 좌표계 사용)
   const { height, width } = useWindowDimensions();
@@ -476,7 +483,7 @@ const CounterDetail = () => {
         winterSnowMaxHeightPercent={Math.max(0, 100 - contentEndPercent - 3)}
       />
 
-      {winterThemeEnabled && <WinterSmallSnow screenSize={screenSize} />}
+      {showWinterFallingItems && <WinterSmallSnow screenSize={screenSize} />}
 
       {/* 중앙 콘텐츠 영역 */}
       <Animated.View
@@ -653,7 +660,7 @@ const CounterDetail = () => {
         />
       )}
 
-      {winterThemeEnabled && (
+      {showWinterFallingItems && (
         <WinterFallingItems
           resolvedWidth={resolvedWidth}
           screenSize={screenSize}
