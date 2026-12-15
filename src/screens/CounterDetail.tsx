@@ -31,6 +31,7 @@ import {
 } from '@storage/settings';
 import { screenStyles } from '@styles/screenStyles';
 import { useCounter } from '@hooks/useCounter';
+import { useIsScreenActive } from '@hooks/useIsScreenActive';
 import { useVoiceCommands } from '@hooks/useVoiceCommands';
 import { useVoiceBannerText } from '@hooks/useVoiceBannerText';
 import { useTimedHighlight } from '@hooks/useTimedHighlight';
@@ -63,12 +64,13 @@ const CounterDetail = () => {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const route = useRoute();
   const { counterId } = route.params as { counterId: string };
+  const isScreenActive = useIsScreenActive();
   const winterThemeEnabled = isWinterThemeActive();
   const eventAnimationEnabled = useSyncExternalStore(
     subscribeEventAnimationEnabledSettingChange,
     getEventAnimationEnabledSetting,
   );
-  const showWinterFallingItems = winterThemeEnabled && eventAnimationEnabled;
+  const showWinterFallingItems = winterThemeEnabled && eventAnimationEnabled && isScreenActive;
 
   // 화면 크기 정보 (실제 렌더 영역과 동일한 좌표계 사용)
   const { height, width } = useWindowDimensions();
