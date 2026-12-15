@@ -140,7 +140,6 @@ const FallingItem: React.FC<FallingItemProps> = ({
   const fallProgress = useAnimatedValue(0);
   const swayProgress = useAnimatedValue(0);
   const { source, size } = config.image;
-  const hasShadows = shadowClips.length > 0;
   const scaledSize = useMemo(() => ({
     width: size.width * itemScale,
     height: size.height * itemScale,
@@ -182,7 +181,7 @@ const FallingItem: React.FC<FallingItemProps> = ({
     };
   }, [config, fallProgress, swayProgress, onFinish]);
 
-  const { motion, shadowOpacity } = useMemo(() => {
+  const motion = useMemo(() => {
     // 이미지 전체가 화면 밖에서 출발해 하단보다 더 내려갑니다.
     const translateY = fallProgress.interpolate({
       inputRange: [0, 1],
@@ -197,23 +196,14 @@ const FallingItem: React.FC<FallingItemProps> = ({
       inputRange: [0, 1],
       outputRange: ['0deg', `${config.rotation}deg`],
     });
-    // 위에서 나타날 때와 아래로 사라질 때 투명도를 서서히 조절합니다.
-    const opacity = fallProgress.interpolate({
-      inputRange: [0, 0.06, 0.93, 1],
-      outputRange: [0, 1, 1, 0],
-    });
-    return {
-      motion: { opacity, transform: [{ translateX }, { translateY }, { rotate }] },
-      // 그림자도 같은 등장·소멸 구간을 따르며 완전히 나타났을 때는 불투명도 100%입니다.
-      shadowOpacity: hasShadows ? opacity : undefined,
-    };
+    // 낙하물과 그림자는 투명도 변화 없이 같은 이동과 회전을 사용합니다.
+    return { transform: [{ translateX }, { translateY }, { rotate }] };
   }, [
     config.drift,
     config.rotation,
     fallProgress,
     swayProgress,
     screenHeight,
-    hasShadows,
     itemScale,
   ]);
 
@@ -237,7 +227,6 @@ const FallingItem: React.FC<FallingItemProps> = ({
                 left: shadowLeft,
                 // 클립 안에서도 원본과 같은 화면 좌표를 기준으로 움직이게 맞춥니다.
                 top: SHADOW_Y_OFFSET * itemScale - clip.top,
-                opacity: shadowOpacity,
               },
             ]}
           />
