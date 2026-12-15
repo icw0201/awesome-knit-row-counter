@@ -46,7 +46,7 @@ const Settings = () => {
           <SettingsAppInfo />
 
           <SettingsVersion
-            version="1.8.0-internal.1"
+            version="1.8.0"
           />
         </ScrollView>
       </KeyboardAvoidingView>

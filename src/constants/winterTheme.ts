@@ -61,7 +61,10 @@ export const WINTER_SNOW_LAYOUT = {
   svgHeight: 83.82,
 } as const;
 
-/** 활동이 없을 때 표시할 바닥 눈의 최소 높이(화면 높이 대비 %) */
+/** 바닥 눈과 모달 눈 장식을 처음 표시하는 일일 활동 횟수 */
+export const WINTER_SNOW_ACTIVITY_COUNT_AT_MIN = 11;
+
+/** 눈 장식을 처음 표시할 때의 바닥 눈 최소 높이(화면 높이 대비 %) */
 export const WINTER_SNOW_MIN_HEIGHT_PERCENT = 5;
 
 /** 이 횟수만큼 본/보조 카운터를 증가시키면 바닥 눈이 최대 높이에 도달합니다. */
@@ -72,7 +75,7 @@ export const WINTER_SNOW_ACTIVITY_COUNT_AT_MAX = 100;
  * 크리스마스 항목은 WINTER_THEME_SCHEDULE 기간에 따라 자동으로 제외됩니다.
  */
 export const WINTER_FALLING_ITEM_THEME_CONFIG = [
-  { theme: 'snow', spawnWeight: 7, sizeMultiplier: 1, fallDuration: 15000 },
+  { theme: 'snow', spawnWeight: 9, sizeMultiplier: 1, fallDuration: 15000 },
   { theme: 'christmas', spawnWeight: 1, sizeMultiplier: 2, fallDuration: 20000 },
 ] as const;
 
