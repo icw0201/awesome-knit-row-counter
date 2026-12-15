@@ -2,6 +2,10 @@ apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
 
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+}
+
 // Android 앱 모듈 빌드 설정의 중심 파일입니다.
 // 이 브랜치에서는 Expo 음성 인식 플러그인이 생성하는 설정을 Android 빌드에 반영하도록
 // 엔트리 파일, CLI, 패키징 옵션, 이미지 포맷 지원을 맞추고

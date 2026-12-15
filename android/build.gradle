@@ -12,6 +12,9 @@ buildscript {
   dependencies {
     classpath('com.android.tools.build:gradle')
     classpath('com.facebook.react:react-native-gradle-plugin')
+    if (file('app/google-services.json').exists()) {
+      classpath('com.google.gms:google-services:4.4.4')
+    }
     // Kotlin 플러그인 버전은 아래 ext.kotlinVersion과 동일하게 유지 (OpenIAP / billing-ktx 2.2 메타데이터 대응)
     classpath('org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.10')
   }

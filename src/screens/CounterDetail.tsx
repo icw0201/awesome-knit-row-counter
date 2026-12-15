@@ -29,6 +29,7 @@ import {
 } from '@storage/settings';
 import { screenStyles } from '@styles/screenStyles';
 import { useCounter } from '@hooks/useCounter';
+import { useCounterDetailDwell } from '@hooks/useCounterDetailDwell';
 import { useVoiceCommands } from '@hooks/useVoiceCommands';
 import { useVoiceBannerText } from '@hooks/useVoiceBannerText';
 import { useTimedHighlight } from '@hooks/useTimedHighlight';
@@ -146,6 +147,8 @@ const CounterDetail = () => {
     handleSectionModalToggle,
     handleSectionUndo,
   } = useCounter({ counterId });
+
+  useCounterDetailDwell(counter != null, 'not_launched');
 
   const [tooltipEnabled, setTooltipEnabled] = useState(true);
   const [subSlideModalsEnabled, setSubSlideModalsEnabled] = useState(

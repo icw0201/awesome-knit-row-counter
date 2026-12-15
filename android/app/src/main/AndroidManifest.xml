@@ -1,4 +1,5 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          xmlns:tools="http://schemas.android.com/tools">
   <!-- Android 앱이 요구하는 권한/컴포넌트 선언 파일입니다.
        이 브랜치에서는 음성 인식 기능 추가에 맞춰 마이크 권한, 음성 서비스 조회,
        Expo 생성 메타데이터를 Android 런타임이 이해할 수 있게 명시했습니다. -->
@@ -8,6 +9,8 @@
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
   <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>
+  <!-- 자체 광고 위치 통계에는 광고 ID를 쓰지 않으므로 SDK의 권한을 병합하지 않는다. -->
+  <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove"/>
   <queries>
     <intent>
       <action android:name="android.intent.action.VIEW"/>

@@ -86,6 +86,8 @@
 - React 19.1
 - Android `compileSdkVersion` 36 / `targetSdkVersion` 36
 
+[카운터 상세 체류 시간 측정 및 GA4 설정](docs/counter-detail-analytics.md)
+
 ### DESIGN
 
 <img src="https://img.shields.io/badge/figma-F24E1E?style=for-the-badge&logo=figma&logoColor=white">
