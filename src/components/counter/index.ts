@@ -14,3 +14,4 @@ export { default as SegmentRecordModal } from './SegmentRecordModal';
 export { default as RuleCard } from './RuleCard';
 export { default as ColorPicker } from './ColorPicker';
 export { default as VoiceRecognitionBanner } from './VoiceRecognitionBanner';
+export { default as WinterFallingItems, WinterSmallSnow } from './WinterFallingItems';

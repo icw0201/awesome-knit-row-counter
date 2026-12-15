@@ -2,6 +2,7 @@
 import { MMKV } from 'react-native-mmkv';
 import { Item, Counter, Project } from './types';
 import { ensureDataMigration } from './migration';
+import { clearWinterActivity } from './winterActivity';
 
 // MMKV 스토리지 인스턴스 생성
 const storage = new MMKV();
@@ -144,4 +145,5 @@ export const getIndependentCounters = (): Counter[] => {
  */
 export const clearAllProjectData = () => {
   storage.delete(STORAGE_KEY);
+  clearWinterActivity();
 };

@@ -3,6 +3,7 @@ import React from 'react';
 import { View, Text } from 'react-native';
 import { Minus, Plus, Speech } from 'lucide-react-native';
 import { appTheme } from '@styles/appTheme';
+import WinterGroundSnow from './WinterGroundSnow';
 
 interface CounterTouchAreaProps {
   onAdd: () => void;
@@ -12,6 +13,8 @@ interface CounterTouchAreaProps {
   addVoiceHint?: string;
   subtractVoiceHint?: string;
   disabled?: boolean;
+  winterThemeEnabled?: boolean;
+  winterSnowMaxHeightPercent?: number;
 }
 
 /**
@@ -26,6 +29,8 @@ const CounterTouchArea: React.FC<CounterTouchAreaProps> = ({
   addVoiceHint = '곤지',
   subtractVoiceHint = '연지',
   disabled = false,
+  winterThemeEnabled = false,
+  winterSnowMaxHeightPercent = 100,
 }) => {
   const isSubtractHighlighted = highlightedAction === 'subtract';
   const isAddHighlighted = highlightedAction === 'add';
@@ -91,6 +96,10 @@ const CounterTouchArea: React.FC<CounterTouchAreaProps> = ({
           )}
         </View>
       </View>
+
+      {winterThemeEnabled && (
+        <WinterGroundSnow maxHeightPercent={winterSnowMaxHeightPercent} />
+      )}
     </View>
   );
 };
