@@ -37,12 +37,9 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
   const [activityCount, setActivityCount] = useState(() =>
     getTodayWinterActivityCount(),
   );
-  const snowOpacity = useAnimatedValue(
-    activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN ? 1 : 0,
-  );
-  const wasSnowVisible = useRef(
-    activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN,
-  );
+  const isSnowVisible = activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN;
+  const snowOpacity = useAnimatedValue(isSnowVisible ? 1 : 0);
+  const wasSnowVisible = useRef(isSnowVisible);
   const imageHeight = useMemo(() => {
     // 넓은 화면에서도 눈 가장자리의 두께가 모바일 기준 이상 커지지 않게 제한합니다.
     const referenceWidth = Math.min(
@@ -73,6 +70,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
     );
   }, [activityCount, maxHeightPercent]);
   const animatedSnowHeight = useAnimatedValue(snowHeightPercent);
+  const previousSnowHeightPercent = useRef(snowHeightPercent);
 
   useEffect(() => {
     // 활동 기록 변경을 즉시 반영합니다.
@@ -84,8 +82,6 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
   }, []);
 
   useEffect(() => {
-    const isSnowVisible =
-      activityCount >= WINTER_SNOW_ACTIVITY_COUNT_AT_MIN;
     const shouldFadeIn = isSnowVisible && !wasSnowVisible.current;
     wasSnowVisible.current = isSnowVisible;
 
@@ -113,13 +109,19 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
     animation.start();
 
     return () => animation.stop();
-  }, [activityCount, snowOpacity]);
+  }, [isSnowVisible, snowOpacity]);
 
   useEffect(() => {
-    animatedSnowHeight.stopAnimation();
+    const heightChanged = previousSnowHeightPercent.current !== snowHeightPercent;
+    previousSnowHeightPercent.current = snowHeightPercent;
 
-    if (activityCount < WINTER_SNOW_ACTIVITY_COUNT_AT_MIN) {
+    if (!isSnowVisible) {
       animatedSnowHeight.setValue(snowHeightPercent);
+      return;
+    }
+
+    // 최초 표시나 최대 높이 도달 후처럼 목표 높이가 같으면 높이 애니메이션을 시작하지 않습니다.
+    if (!heightChanged) {
       return;
     }
 
@@ -133,11 +135,7 @@ const WinterGroundSnow: React.FC<WinterGroundSnowProps> = ({
     animation.start();
 
     return () => animation.stop();
-  }, [
-    activityCount,
-    animatedSnowHeight,
-    snowHeightPercent,
-  ]);
+  }, [animatedSnowHeight, isSnowVisible, snowHeightPercent]);
 
   return (
     <Animated.View

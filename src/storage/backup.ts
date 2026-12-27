@@ -15,7 +15,9 @@ import type {
 } from './types';
 import { appendImportedItems, getStoredItems } from './storage';
 import {
+  DEFAULT_EVENT_ANIMATION_ENABLED,
   getAutoPlayElapsedTimeSetting,
+  getEventAnimationEnabledSetting,
   getSelectedColorThemeSetting,
   getCustomVoiceCommandInputsSetting,
   getMoveCompletedToBottomSetting,
@@ -31,6 +33,7 @@ import {
   getVoiceCommandsEnabledSetting,
   getVoiceRecognitionPermissionStatusSetting,
   setAutoPlayElapsedTimeSetting,
+  setEventAnimationEnabledSetting,
   setSelectedColorThemeSetting,
   setCustomVoiceCommandInputsSetting,
   setMoveCompletedToBottomSetting,
@@ -97,6 +100,7 @@ export interface BackupSettingsPayload {
   moveCompletedToBottom: boolean;
   autoPlayElapsedTime: boolean;
   tooltipEnabled: boolean;
+  eventAnimationEnabled: boolean;
   showElapsedTimeInList: boolean;
   voiceCommandsEnabled: boolean;
   selectedVoiceCommandMode: VoiceCommandSettingMode;
@@ -876,6 +880,7 @@ const assertValidBackupSettings = (value: unknown): BackupSettingsPayload => {
     || !isBoolean(value.moveCompletedToBottom)
     || !isBoolean(value.autoPlayElapsedTime)
     || !isBoolean(value.tooltipEnabled)
+    || (value.eventAnimationEnabled !== undefined && !isBoolean(value.eventAnimationEnabled))
     || !isBoolean(value.showElapsedTimeInList)
     || !isBoolean(value.voiceCommandsEnabled)
     || !isVoiceCommandSettingMode(value.selectedVoiceCommandMode)
@@ -897,6 +902,7 @@ const assertValidBackupSettings = (value: unknown): BackupSettingsPayload => {
     moveCompletedToBottom: value.moveCompletedToBottom,
     autoPlayElapsedTime: value.autoPlayElapsedTime,
     tooltipEnabled: value.tooltipEnabled,
+    eventAnimationEnabled: value.eventAnimationEnabled ?? DEFAULT_EVENT_ANIMATION_ENABLED,
     showElapsedTimeInList: value.showElapsedTimeInList,
     voiceCommandsEnabled: value.voiceCommandsEnabled,
     selectedVoiceCommandMode: value.selectedVoiceCommandMode,
@@ -1011,6 +1017,7 @@ export const createBackupDocument = (): BackupDocument => {
         moveCompletedToBottom: getMoveCompletedToBottomSetting(),
         autoPlayElapsedTime: getAutoPlayElapsedTimeSetting(),
         tooltipEnabled: getTooltipEnabledSetting(),
+        eventAnimationEnabled: getEventAnimationEnabledSetting(),
         showElapsedTimeInList: getShowElapsedTimeInListSetting(),
         voiceCommandsEnabled: getVoiceCommandsEnabledSetting(),
         selectedVoiceCommandMode: getSelectedVoiceCommandModeSetting(),
@@ -1302,6 +1309,7 @@ export const restoreBackupDocument = async (document: BackupDocument): Promise<v
   setMoveCompletedToBottomSetting(document.payload.settings.moveCompletedToBottom);
   setAutoPlayElapsedTimeSetting(document.payload.settings.autoPlayElapsedTime);
   setTooltipEnabledSetting(document.payload.settings.tooltipEnabled);
+  setEventAnimationEnabledSetting(document.payload.settings.eventAnimationEnabled);
   setShowElapsedTimeInListSetting(document.payload.settings.showElapsedTimeInList);
   setVoiceCommandsEnabledSetting(document.payload.settings.voiceCommandsEnabled);
   setSelectedVoiceCommandModeSetting(document.payload.settings.selectedVoiceCommandMode);
