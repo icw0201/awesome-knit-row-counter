@@ -1,5 +1,5 @@
 // src/components/settings/SettingsCheckBoxes.tsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { View } from 'react-native';
 
 import CheckBox from '@components/common/CheckBox';
@@ -15,6 +15,9 @@ import {
   setTooltipEnabledSetting,
   getAutoPlayElapsedTimeSetting,
   setAutoPlayElapsedTimeSetting,
+  getEventAnimationEnabledSetting,
+  setEventAnimationEnabledSetting,
+  subscribeEventAnimationEnabledSettingChange,
 } from '@storage/settings';
 
 interface SettingsCheckBoxesProps {}
@@ -65,6 +68,10 @@ const SettingsCheckBoxes: React.FC<SettingsCheckBoxesProps> = ({
   const [screenAwake, setScreenAwake] = useState(true);
   const [tooltipEnabled, setTooltipEnabled] = useState(true);
   const [autoPlayElapsedTime, setAutoPlayElapsedTime] = useState(true);
+  const eventAnimationEnabled = useSyncExternalStore(
+    subscribeEventAnimationEnabledSettingChange,
+    getEventAnimationEnabledSetting,
+  );
 
   useEffect(() => {
     setSound(getSoundSetting());
@@ -147,6 +154,11 @@ const SettingsCheckBoxes: React.FC<SettingsCheckBoxesProps> = ({
       label: '타이머 자동 재생',
       checked: autoPlayElapsedTime,
       onToggle: handleAutoPlayElapsedTimeToggle,
+    },
+    {
+      label: '이벤트 애니메이션',
+      checked: eventAnimationEnabled,
+      onToggle: () => setEventAnimationEnabledSetting(!getEventAnimationEnabledSetting()),
     },
   ];
 
